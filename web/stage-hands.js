@@ -208,6 +208,7 @@
   }
   function put(scene) {
     var undo = [];
+    if (H.pose) H.pose.begin();
     for (var key in H.places) {
       if (key.charCodeAt(0) !== 51) continue; // "3d:"
       var p = H.places[key];
@@ -227,10 +228,13 @@
         if (p.r) o.rotateY((p.r * Math.PI) / 180);
       }
       if (p.hide) o.visible = false;
+      if (p.body && H.pose) H.pose.on(key, o, p.body, scene);
     }
+    if (H.pose) H.pose.end(scene);
     return undo;
   }
   function takeOff(undo) {
+    if (H.pose) H.pose.off();
     for (var i = undo.length - 1; i >= 0; i--) {
       var o = undo[i][0], v = undo[i][1], e = undo[i][2];
       o.visible = undo[i][3];

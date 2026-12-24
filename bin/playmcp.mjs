@@ -182,8 +182,18 @@ async function cliLogin() {
 const commands = {
   async serve() {
     const noOpen = takeFlag('--no-open');
-    await startServer();
     const url = `http://127.0.0.1:${WEB_PORT}/`;
+    try {
+      await startServer();
+    } catch (e) {
+      if (e.code !== 'EADDRINUSE') throw e;
+      // pressed the icon twice: the one that runs is shown
+      const h = await fetch(`${url}station/hello`, { signal: AbortSignal.timeout(3000) }).then((r) => r.json()).catch(() => null);
+      if (h?.app !== 'playmcp-station') throw new Error(`Another program on this computer is using port ${WEB_PORT}, so the station cannot start.`);
+      console.log(`The station is running already, at ${url}`);
+      if (!noOpen) openBrowser(url);
+      return;
+    }
     console.log(`PlayMCP UI is running at ${url}  (Ctrl+C stops it)`);
     console.log(signedIn() ? sourceLine(getCatalog()) : 'Not signed in yet: the map shows the saved list. Press "Sign in" on the page.');
     if (!noOpen) openBrowser(url);

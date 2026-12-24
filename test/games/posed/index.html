@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/__stage/three.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+// one figure without bones, one with the bones and the lying armature most tools write, and a crate
+const { pos, index, joints, skinIndex, skinWeight, names, parents } = await (await fetch('figure.json')).json();
+const r = new THREE.WebGLRenderer(); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 100);
+camera.position.set(0, 1.3, 4.6); camera.lookAt(0, .9, 0);
+scene.background = new THREE.Color(0x334455);
+const sun = new THREE.DirectionalLight(0xffffff, 3); sun.position.set(2, 4, 5); scene.add(sun, new THREE.AmbientLight(0xffffff, 1));
+const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(index); geo.computeVertexNormals();
+const mat = (c) => new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide });
+const plain = new THREE.Group(); plain.name = 'Plain'; plain.position.x = -1; plain.rotation.y = .3; const pm = new THREE.Mesh(geo, mat(0xffaa66)); plain.add(pm); scene.add(plain);
+// the bones: in hundredths, lying down, under an armature that stands them up again
+const rig = new THREE.Group(); rig.name = 'Rigged'; rig.position.x = 1; scene.add(rig);
+const arm = new THREE.Object3D(); arm.name = 'Armature'; arm.scale.setScalar(.01); arm.rotation.x = -Math.PI / 2; rig.add(arm);
+rig.updateMatrixWorld(true);
+const toArm = arm.matrix.clone().invert(), at = (k) => new THREE.Vector3(...joints[k]).applyMatrix4(toArm);
+const bones = names.map(([k, n]) => { const b = new THREE.Bone(); b.name = n; b.quaternion.setFromEuler(new THREE.Euler(.3, .2, .1)); return b; });
+const W = names.map(([k], i) => new THREE.Matrix4().compose(at(k), new THREE.Quaternion().setFromEuler(new THREE.Euler(.2 * i, .1 * i, 0)), new THREE.Vector3(1, 1, 1)));
+bones.forEach((b, i) => { const l = parents[i] < 0 ? W[i].clone() : W[parents[i]].clone().invert().multiply(W[i]); l.decompose(b.position, b.quaternion, b.scale); (parents[i] < 0 ? arm : bones[parents[i]]).add(b); });
+const g2 = geo.clone(); g2.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndex, 4)); g2.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
+const sm = new THREE.SkinnedMesh(g2, mat(0x66ccff)); rig.add(sm); rig.updateMatrixWorld(true);
+sm.bind(new THREE.Skeleton(bones, W.map((m) => new THREE.Matrix4().multiplyMatrices(arm.matrixWorld.clone().premultiply(rig.matrixWorld.clone().invert()), m).invert())), new THREE.Matrix4());
+const crate = new THREE.Mesh(new THREE.BoxGeometry(.4, .4, .4), mat(0x885522)); crate.name = 'Crate'; crate.position.set(0, .2, 0); scene.add(crate);
+const up = bones[names.findIndex(([k]) => k === 'armR')], q0 = up.quaternion.clone();
+let n = 0;
+const v = new THREE.Vector3(), wp = (o) => o.getWorldPosition(new THREE.Vector3()).toArray();
+const bone = (k) => bones[names.findIndex((x) => x[0] === k)];
+// what is really drawn, read in the middle of a frame
+sm.onAfterRender = () => { window.drawn = { hipsY: wp(bone('hips'))[1], wristR: wp(bone('wristR')), headY: wp(bone('head'))[1], ankleL: wp(bone('ankleL')) }; };
+pm.onAfterRender = () => { const p = pm.geometry.attributes.position; let top = -9, wide = 0, bad = 0; for (let i = 0; i < p.count; i++) { if (!Number.isFinite(p.getX(i))) bad++; top = Math.max(top, p.getY(i)); wide = Math.max(wide, Math.abs(p.getX(i))); } window.plain = { top, wide, bad, own: pm.geometry === geo }; };
+(function frame() {
+  n++; up.quaternion.copy(q0); up.rotateX(Math.sin(n / 20) * .3); // the game's own animation
+  r.render(scene, camera);
+  window.after = { q: up.quaternion.angleTo(q0), own: pm.geometry === geo, n };
+  requestAnimationFrame(frame);
+})();
+</script></body></html>

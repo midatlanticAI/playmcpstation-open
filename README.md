@@ -8,7 +8,21 @@ If you got this from the playmcp station site: that site is only a screen. It sh
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+The short way, on Windows, in PowerShell:
+
+```
+irm https://playmcpstation.pages.dev/install.ps1 | iex
+```
+
+On a Mac or Linux:
+
+```
+curl -fsSL https://playmcpstation.pages.dev/install.sh | sh
+```
+
+It brings its own Node.js, puts everything in one folder and makes a desktop icon. Run it again to update.
+
+From this folder instead, with [Node.js](https://nodejs.org) 20 or newer:
 
 ```
 npm install
@@ -27,6 +41,8 @@ The **canvas** screen opens a game from a folder on this computer, or one of you
 - **timing**: move, add and remove presses, and move where chapters start. This works when the game keeps its presses in `chart.json` and its chapters in `song.json`, the files PlayMCP itself uses.
 - **files**: put another picture, sound or model in place of one in the game, or change a picture's colors.
 - **numbers**: the named numbers, colors and switches in the game's code, which change while the game plays.
+
+A 3D character can also be posed: pick it, press **pose it**, and drag its dots. The 48 ready moves in `web/moves` are from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app), released under CC0.
 
 What you save by hand is locked. The list is written to `station-locks.json` in the game's folder so an AI can read it, and if anything changes one of those parts later the canvas tells you and can put yours back.
 

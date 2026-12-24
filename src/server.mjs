@@ -13,6 +13,7 @@ import { getCatalog, refreshCatalog, findTool, guideNames, guideText } from './c
 import { gateLevel, gateProblem, logCall, recentCalls } from './gate.mjs';
 import * as room from './room.mjs';
 import * as stage from './stage.mjs';
+import * as localAi from './local-ai.mjs';
 
 // Every state-changing request must carry this. It is handed only to the page
 // this server serves, so another website open in the browser cannot make calls.
@@ -281,6 +282,8 @@ async function integrations() {
     it.found = Boolean(await findProgram(it.id));
     it.chat = Boolean(CHAT[it.id]);
   }
+  const mine = await localAi.status();
+  list.push({ id: 'local', label: 'free, on this pc', does: 'answers questions', found: mine.running && mine.models.some((m) => m.here), chat: true, local: mine });
   list.push({ id: 'meshy', label: 'meshy', does: 'makes 3d models', found: false, needsKey: true });
   return list;
 }
@@ -433,7 +436,7 @@ async function route(req, res, port) {
       // pictures and sound are asked for by the page's own tags, which cannot carry the page token in a header, so they carry it as a cookie
       return send(res, 200, html, { 'content-type': TYPES['.html'], 'content-security-policy': STUDIO_CSP, 'set-cookie': `pt=${PAGE_TOKEN}; HttpOnly; SameSite=Strict; Path=/api` });
     }
-    const file = { '/app.js': 'app.js', '/style.css': 'style.css', '/studio.js': 'studio.js', '/studio-music.js': 'studio-music.js', '/studio-music-kit.js': 'studio-music-kit.js', '/studio-icons.js': 'studio-icons.js', '/studio-3d.js': 'studio-3d.js', '/studio-chat.js': 'studio-chat.js', '/studio-room.js': 'studio-room.js', '/studio-stage.js': 'studio-stage.js', '/studio-parts.js': 'studio-parts.js', '/studio-people.js': 'studio-people.js', '/studio-checks.js': 'studio-checks.js', '/studio.css': 'studio.css' }[url.pathname];
+    const file = { '/app.js': 'app.js', '/style.css': 'style.css', '/studio.js': 'studio.js', '/studio-music.js': 'studio-music.js', '/studio-music-kit.js': 'studio-music-kit.js', '/studio-icons.js': 'studio-icons.js', '/studio-3d.js': 'studio-3d.js', '/studio-chat.js': 'studio-chat.js', '/studio-room.js': 'studio-room.js', '/studio-stage.js': 'studio-stage.js', '/studio-parts.js': 'studio-parts.js', '/pose-dots.js': 'pose-dots.js', '/studio-pose.js': 'studio-pose.js', '/studio-people.js': 'studio-people.js', '/studio-checks.js': 'studio-checks.js', '/studio.css': 'studio.css' }[url.pathname];
     if (file) return send(res, 200, fs.readFileSync(path.join(WEB_DIR, file)), { 'content-type': TYPES[path.extname(file)] });
     if (url.pathname.startsWith('/vendor/three/')) {
       // the 3D library, served from this folder's own copy. its add-ons ask for "three" by name; point them at the file.
@@ -601,6 +604,7 @@ async function route(req, res, port) {
       logCall({ name: `terminal:${id}`, args: {}, ok: true, ms: 0, via: 'web' });
       return send(res, 200, { ok: true });
     }
+    if (url.pathname === '/api/local-ai/get') return send(res, 200, await localAi.get(String(body.model || '')));
     if (url.pathname === '/api/logout') {
       await logout();
       resetSession();
@@ -622,7 +626,7 @@ async function route(req, res, port) {
     }
     if (url.pathname === '/api/chat') {
       const id = String(body.helper || '');
-      if (!CHAT[id]) return send(res, 400, { ok: false, error: 'There is no chat with that one yet.' });
+      if (!CHAT[id] && id !== 'local') return send(res, 400, { ok: false, error: 'There is no chat with that one yet.' });
       if (chatting.has(id)) return send(res, 409, { ok: false, error: 'It is still answering the last question.' });
       const turns = (Array.isArray(body.turns) ? body.turns : []).slice(-16).map((t) => ({ by: t.by === 'you' ? 'Person' : 'You', text: String(t.text || '').slice(0, 12000) }));
       if (!turns.length || turns[turns.length - 1].by !== 'Person') return send(res, 400, { ok: false, error: 'Nothing was asked.' });
@@ -633,11 +637,11 @@ async function route(req, res, port) {
         'The conversation so far:',
         ...turns.map((t) => `${t.by}: ${t.text}`),
         'Reply to the last thing the person said.',
-      ].join('\n\n');
+      ];
       chatting.add(id);
       const started = Date.now();
       try {
-        const r = await runHelper(id, prompt);
+        const r = await (id === 'local' ? localAi.chat(prompt.slice(0, 3).join('\n\n'), turns) : runHelper(id, prompt.join('\n\n')));
         logCall({ name: `chat:${id}`, args: {}, ok: r.ok, ms: Date.now() - started, via: 'web' });
         return send(res, r.ok ? 200 : 502, r);
       } finally {

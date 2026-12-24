@@ -2,6 +2,22 @@
 
 Every version that went out, newest first. The number in the corner of the station is the version you have.
 
+## 0.4.0 · 24 december 2026
+
+**pose the characters in your game**
+
+- Click a 3D character on the canvas and press pose it. Drag a dot to move a hand, foot, hip or head, and the ring around it to turn that part. The rest of the body follows.
+- Joints stop where a body stops, and the canvas says so when a pose strains one or would fall over. A switch lets it bend further, for demons and cartoons.
+- It works on characters with a skeleton and on plain models without one. If the joints were found in the wrong place, you can put them right by hand.
+- 48 ready moves to give a character, from a charleston to a backflip, with a speed slider. They come from Mesh2Motion, which gives them away.
+- Poses are kept, undone, locked and saved like everything else on the canvas.
+
+**set up in one step**
+
+- One line to paste, one sentence for your ai, or one file to double-click. It brings everything it needs, and the same step updates it.
+- An icon on the desktop opens it.
+- The ai chat can use a free ai that runs on your own computer, and says which model suits it.
+
 ## 0.3.0 · 24 december 2026
 
 **work on any part by hand**

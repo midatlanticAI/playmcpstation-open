@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist', 'public');
-const LIST = ['bin', 'src', 'web', 'hosted', 'test', 'samples', 'tools/build-site.mjs', 'tools/public.mjs', 'tools/pack.py', 'tools/build_catalog.py', 'catalog/audience.json', 'catalog/stages.json', 'catalog/tools.json', 'package.json', 'package-lock.json', 'playmcp.cmd', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE', '.gitignore'];
+const LIST = ['bin', 'src', 'web', 'hosted', 'test', 'samples', 'tools/build-site.mjs', 'tools/public.mjs', 'tools/pack.py', 'tools/build_catalog.py', 'tools/moves.mjs', 'catalog/audience.json', 'catalog/stages.json', 'catalog/tools.json', 'package.json', 'package-lock.json', 'playmcp.cmd', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE', '.gitignore'];
 const SKIP = /own-game\.txt$|\.(before\.css|bak|log)$|(^|\/)(node_modules|cache|feedback)(\/|$)/;
-const TEXT = /\.(m?js|json|css|html|md|py|cmd|txt)$|(^|\/)(LICENSE|\.gitignore)$/;
+const TEXT = /\.(m?js|json|css|html|md|py|cmd|txt|ps1|sh)$|(^|\/)(LICENSE|\.gitignore)$/;
 
 // what must never be in it. words that are themselves private are kept in a file that is not on the list.
 const words = path.join(root, 'tools', 'private-words.txt');
@@ -41,7 +41,7 @@ for (const rel of files) {
   if (/^samples\/[^/]+\/source\.json$/.test(rel)) body = Buffer.from('{}\n');
   fs.writeFileSync(to, body);
   if (TEXT.test(rel)) body.toString('utf8').split('\n').forEach((line, i) => BAD.forEach(([what, re]) => { const m = line.match(re); if (m) found.push(`${rel}:${i + 1}: ${what}`); }));
-  else if (!/\.(mp3|png|jpe?g|glb)$/i.test(rel)) found.push(`${rel}: a kind of file that is not expected here`);
+  else if (!/\.(mp3|png|ico|jpe?g|glb)$/i.test(rel)) found.push(`${rel}: a kind of file that is not expected here`);
   else if (/\bExif\b|<x:xmpmeta/.test(body.subarray(0, 4096).toString('latin1'))) found.push(`${rel}: may carry details about where it was made`);
 }
 if (found.length) {

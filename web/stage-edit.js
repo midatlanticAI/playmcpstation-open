@@ -40,6 +40,7 @@
         v = r.getCurrentViewport({ copy: function (o) { this.x = o.x; this.y = o.y; this.z = o.z; this.w = o.w; return this; } });
     } catch (e) {}
     // the matrices are read now, while the moves are still on
+    if (H.pose) H.pose.figures.forEach(function (F) { if (F.body && F.scene === scene) H.pose.placed(F); });
     views.push({ r: r, scene: scene, camera: camera, view: v });
   };
 
@@ -234,7 +235,7 @@
     if (!key) return null;
     var q = rect3d(v, o);
     var up = o.parent && !o.parent.isScene ? H.keyOf(o.parent) : null;
-    return { key: key, kind: '3d', label: called(o, key), quad: q, uses: 1, up: up, fixed: o.matrixAutoUpdate === false, at: [o.position.x, o.position.y, o.position.z], place: H.places[key] || null };
+    return { key: key, kind: '3d', label: called(o, key), quad: q, uses: 1, up: up, fixed: o.matrixAutoUpdate === false, at: [o.position.x, o.position.y, o.position.z], place: H.places[key] || null, poses: mayPose(o) };
   }
 
   // one file holding many different pieces (a sheet of props), rather than one figure's frames
@@ -246,6 +247,116 @@
       else if (first !== last[i].part) return true;
     }
     return false;
+  }
+
+  // ---------- posing ----------
+  // has this the look of someone standing, or bones of its own? asked once per thing, it is not cheap
+  var able = new WeakMap();
+  function mayPose(o) {
+    if (able.has(o)) return able.get(o);
+    var roots = [], pts = 0, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], odd = false;
+    o.traverse(function (m) {
+      if (m.isSkinnedMesh && m.skeleton && m.skeleton.bones.length > 8) {
+        var b = m.skeleton.bones[0];
+        while (b.parent && b.parent.isBone) b = b.parent;
+        if (roots.indexOf(b) < 0) roots.push(b);
+      }
+      if (m.isInstancedMesh) odd = true;
+      if (!m.isMesh || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) return;
+      var x = boxOf(m);
+      if (!x) return;
+      pts += m.geometry.attributes.position.count;
+      for (var i = 0; i < 8; i++) {
+        var w = mul(m.matrixWorld.elements, i & 1 ? x.max.x : x.min.x, i & 2 ? x.max.y : x.min.y, i & 4 ? x.max.z : x.min.z, 1);
+        for (var c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], w[c]); hi[c] = Math.max(hi[c], w[c]); }
+      }
+    });
+    var tall = hi[1] - lo[1];
+    var ok = roots.length ? roots.length === 1 : !odd && pts > 400 && pts < 400000 && tall > (hi[0] - lo[0]) * 0.75 && tall > (hi[2] - lo[2]) * 0.75;
+    able.set(o, ok);
+    return ok;
+  }
+  // of what lies between a clicked part and the whole it belongs to, the largest piece that is one person
+  function someone(leaf, top) {
+    var got = null;
+    for (var o = leaf; o && !o.isScene; o = o.parent) { if (mayPose(o)) got = o; if (o === top) break; }
+    return got ? H.keyOf(got) : null;
+  }
+  var KIT = window.__poseKit, grip = null, told = 0;
+  var PARTS = ['head', 'chest', 'hips', 'handL', 'handR', 'footL', 'footR', 'elbowL', 'elbowR', 'kneeL', 'kneeR'];
+  var FIX = ['neck', 'chest', 'hips'];
+  ['L', 'R'].forEach(function (s) { ['arm', 'elbow', 'wrist', 'hip', 'knee', 'ankle'].forEach(function (k) { FIX.push(k + s); }); });
+  function fetchMoves() {
+    for (var k in H.places) {
+      var id = H.places[k].body && H.places[k].body.move;
+      if (!id || H.moves.list[id] || fetchMoves[id]) continue;
+      fetchMoves[id] = 1;
+      (function (id) { fetch('/__stage/moves/' + id + '.json').then(function (r) { return r.json(); }).then(function (m) { H.moves.list[id] = m; }).catch(function () { delete fetchMoves[id]; }); })(id);
+    }
+  }
+  function spotOf(F, k) {
+    var p = H.fixing ? (grip && grip.at && grip.part === k ? grip.at : F.body.J[k]) : F.body.spot(k, F.r);
+    return H.pose.at(F.W, p);
+  }
+  function poseNow() {
+    var F = H.pose.figures.get(H.trying), v = mainView();
+    if (!F || !F.body || !F.W || !F.r || !v) return { is: 'pose', key: H.trying, why: (F && F.why) || null, wait: !F || !F.why };
+    var L = lens(v), m = { is: 'pose', key: H.trying, rig: F.kind === 'rig', dots: {}, moving: F.move, pose: F.goal };
+    (H.fixing ? FIX : PARTS).forEach(function (k) { var w = spotOf(F, k), p = project(v, L, w[0], w[1], w[2]); if (p[2] > 0.01) m.dots[k] = [p[0], p[1]]; });
+    if (performance.now() - told > 100 && !F.move && !H.fixing) { told = performance.now(); m.strain = F.body.strain(F.goal); }
+    return m;
+  }
+  function onScreen(F, k) { // how a point as deep as this one moves with the pointer
+    var v = mainView(), L = lens(v), w = spotOf(F, k), cam = mul(v.camera.matrixWorldInverse.elements, w[0], w[1], w[2], 1), P = v.camera.projectionMatrix.elements;
+    var deep = P[11] === -1 ? -cam[2] : 1, c = v.camera.matrixWorld.elements, x = (2 * deep) / (P[0] * L.w), y = (2 * deep) / (P[5] * L.h);
+    var ax = KIT.vec.turn(KIT.vec.inv(F.WQ), KIT.vec.unit([-c[8], -c[9], -c[10]])), Wi = F.Wi, at = H.pose.at;
+    return { axis: ax, to: function (dx, dy) { return at(Wi, [w[0] + c[0] * dx * x - c[4] * dy * y, w[1] + c[1] * dx * x - c[5] * dy * y, w[2] + c[2] * dx * x - c[6] * dy * y]); } };
+  }
+  function poseOp(d) {
+    var F = H.pose && H.pose.figures.get(d.key);
+    if (!F || !F.body) return null;
+    var B = F.body, p = Object.assign({ p: [0, 0, 0], s: 1, r: 0 }, H.places[d.key]), b = Object.assign({}, p.body), goal = structuredClone(b.pose || F.first), pose = null;
+    if (d.op === 'grab') {
+      if (!F.W) return null;
+      grip = { part: d.part, was: goal, on: onScreen(F, d.part), at: null };
+      F.held = true;
+      return { place: H.places[d.key] || null };
+    }
+    if (d.op === 'drop') {
+      F.held = false;
+      var g = grip;
+      grip = null;
+      if (!H.fixing || !g || !g.at) return { place: H.places[d.key] || null };
+      b.joints = Object.assign({}, b.joints);
+      b.joints[g.part] = g.at.map(round);
+    } else if (d.op === 'pull') {
+      if (!grip) return null;
+      var to = grip.on.to(d.dx, d.dy);
+      if (H.fixing) return (grip.at = to), { place: H.places[d.key] || null };
+      pose = B.pull(/elbow|knee/.test(grip.part) ? goal : grip.was, grip.part, to);
+    } else if (d.op === 'turn') {
+      if (!grip) return null;
+      pose = B.rotate(grip.was, grip.part, grip.on.axis, d.deg);
+    } else if (d.op === 'nudge') pose = B.pull(goal, d.part, onScreen(F, d.part).to(d.dx, d.dy));
+    else if (d.op === 'twist') pose = B.rotate(goal, d.part, onScreen(F, d.part).axis, d.deg);
+    else if (d.op === 'start') { pose = d.name ? KIT.start(B, d.name) : structuredClone(F.first); if (goal.loose) pose.loose = true; }
+    else if (d.op === 'flip') pose = B.flip(goal);
+    else if (d.op === 'loose') { pose = goal; if (d.on) pose.loose = true; else delete pose.loose; }
+    else if (d.op === 'set') { pose = goal; if (d.i === undefined) pose[d.field] = d.v; else (pose[d.field] = (pose[d.field] || [0, 0, 0]).slice()), (pose[d.field][d.i] = d.v); }
+    else if (d.op === 'still') { if (d.on) b.still = true; else delete b.still; if (!b.pose) b.pose = goal; }
+    else if (d.op === 'move') { b.move = d.move; if (!b.move) delete b.move; }
+    else if (d.op === 'speed') { b.speed = d.v; }
+    else if (d.op === 'joints') delete b.joints;
+    if (pose) {
+      b.pose = {};
+      for (var k in pose) b.pose[k] = Array.isArray(pose[k]) ? pose[k].map(round) : typeof pose[k] === 'number' ? round(pose[k]) : pose[k];
+      delete b.move;
+      delete b.speed;
+    }
+    p.body = b;
+    H.places[d.key] = p;
+    fetchMoves();
+    return { place: p };
   }
 
   // ---------- picking ----------
@@ -418,7 +529,7 @@
         var solid = [];
         deep.forEach(function (h) {
           var w = view3d(h.v, wholeOf(h.o));
-          if (w && !solid.some(function (s) { return s.key === w.key; })) solid.push(Object.assign(w, { leaf: H.keyOf(h.o), back: h.back }));
+          if (w && !solid.some(function (s) { return s.key === w.key; })) solid.push(Object.assign(w, { leaf: H.keyOf(h.o), back: h.back, someone: someone(h.o, wholeOf(h.o)) }));
         });
         near = [d.x, d.y];
         answer({ things: flat.concat(solid).slice(0, 20), words: wordsAt(d.x, d.y) });
@@ -431,8 +542,10 @@
     if (d.do === 'watch') { if (watched !== d.key && !d.keep) near = d.at || null; watched = d.key; return; }
     if (d.do === 'grab') return answer({ ok: grab(d.key) });
     if (d.do === 'drag') return answer({ place: drag(d.dx, d.dy, d.away) });
-    if (d.do === 'place') { if (d.place) H.places[d.key] = d.place; else delete H.places[d.key]; return; }
-    if (d.do === 'places') { for (var k in H.places) delete H.places[k]; Object.assign(H.places, d.places); H.forget(); return; }
+    if (d.do === 'place') { if (d.place) H.places[d.key] = d.place; else delete H.places[d.key]; fetchMoves(); return; }
+    if (d.do === 'try') { H.trying = d.key || null; H.fixing = !!d.fixing; grip = null; return; }
+    if (d.do === 'pose') return answer(poseOp(d) || { place: undefined });
+    if (d.do === 'places') { for (var k in H.places) delete H.places[k]; Object.assign(H.places, d.places); H.forget(); fetchMoves(); return; }
     if (d.do === 'tune') {
       if (typeof d.slot === 'number') {
         window.__playmcp_v[d.slot] = d.hex ? parseInt(d.value.slice(1), 16) : d.value;
@@ -452,6 +565,7 @@
     if (now.length) { last = now; now = []; }
     if (views.length) { lastViews = views; views = []; }
     if (watched) tell({ is: 'box', key: watched, quad: whereNow() });
+    if (H.trying && H.pose) tell(poseNow());
     var t = performance.now();
     if (t - said > 120) {
       said = t;

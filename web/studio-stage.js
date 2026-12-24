@@ -3,6 +3,7 @@
 // frame answers this screen's questions. Nothing reaches the game's files until "save" is said yes to.
 
 import { wordsPanel, filesPanel, mountTimes } from '/studio-parts.js';
+import { mountPoser } from '/studio-pose.js';
 
 export function mountStage(root, side, { h, icon, api, store, games, signedIn, hosted, stopSong, sendFile, assetUrl, takes }) {
   let alive = true;
@@ -73,9 +74,11 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
     if (d.is === 'hello') {
       send({ do: 'places', places });
       if (picked) send({ do: 'watch', key: picked.key });
+      poser?.again();
       if (bot) setTimeout(() => cmd({ cmd: 'bot', on: true }), 600);
       setTimeout(readTunes, 700);
-    } else if (d.is === 'box') drawBox(d.key === picked?.key ? d.quad : null);
+    } else if (d.is === 'pose') poser?.hear(d);
+    else if (d.is === 'box') drawBox(d.key === picked?.key ? d.quad : null);
     else if (d.is === 'state') {
       const was = state;
       state = d;
@@ -165,6 +168,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
     if (picked) picked.place = places[picked.key] || null;
     drawSide();
   }
+  let poser = null; // the hands on a character's limbs, while one is being posed
   async function push(id, value) {
     if (value === undefined) return;
     const s = settings.get(id);
@@ -217,6 +221,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
   // ---------- the frame ----------
   const startOver = async () => (await keep(), load(resume?.t ?? state.t ?? 0, state.playing));
   function load(at, play) {
+    if (!frame) return; // the screen was left, or another window took the game, while this was on its way
     drawBox(null);
     stale = maybe = frozen = false;
     touched = null;
@@ -261,6 +266,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
   function drawBox(q) {
     const svg = cover?.querySelector('svg');
     if (!svg) return;
+    if (poser?.key) q = null; // the dots say enough
     svg.classList.toggle('none', !q);
     if (!q) return;
     svg.querySelector('polygon').setAttribute('points', q.map((p) => p.join(',')).join(' '));
@@ -270,6 +276,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
     cover.box = q;
   }
   const pickKey = async (thing, at, stay) => {
+    if (poser?.key && thing?.key !== poser.key) poser.stop();
     picked = thing;
     send({ do: 'watch', key: thing?.key || null, at, keep: stay });
     if (!thing) drawBox(null);
@@ -382,6 +389,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
     if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(k)) return eat(), k.toLowerCase() === 'y' || e.shiftKey ? step(ahead, past) : step(past, ahead);
     if (k === ' ' && !/BUTTON/.test(document.activeElement?.tagName)) return eat(), playPause();
     if (k === 'Escape' && hand) return eat(), letBe();
+    if (poser?.key && mode === 'arrange' && (k === 'Escape' || poser.has(document.activeElement))) return k === 'Escape' ? (eat(), poser.stop(), drawSide()) : undefined; // the keys are for the part in hand
     if (line && document.activeElement === line.el) return; // the keys are for the press that is chosen there
     if (!picked || mode !== 'arrange') return;
     if (k === 'Escape') return eat(), pickKey(null), cover.focus({ preventScroll: true });
@@ -451,7 +459,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
         : lost && !picked
           ? [h('span', {}, 'nothing on screen here can be picked up right now: the canvas can move pictures and three.js objects. play on a little, or change its numbers on the right.')]
           : mode === 'arrange'
-            ? [h('span', {}, picked ? (picked.back && !places[picked.key] ? 'this is the backdrop. drag it again to move it, or click something in front of it.' : picked.kind === '3d' ? 'drag to move it, hold shift to push it away or pull it closer. click again for what is behind.' : 'drag to move it, drag its corner to resize. click again for what is behind.') : 'click a thing in the game to pick it up.')]
+            ? [h('span', {}, poser?.key ? 'drag a dot to move that part, or the ring around it to turn it. esc when you are done.' : picked ? (picked.back && !places[picked.key] ? 'this is the backdrop. drag it again to move it, or click something in front of it.' : picked.kind === '3d' ? 'drag to move it, hold shift to push it away or pull it closer. click again for what is behind.' : 'drag to move it, drag its corner to resize. click again for what is behind.') : 'click a thing in the game to pick it up.')]
             : [h('span', {}, 'the game has your keys and mouse now.')];
     n.replaceChildren(...kids);
   }
@@ -490,6 +498,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
 
   function thingPanel() {
     const t = picked;
+    if (poser?.key === t.key) return poser.panel(t);
     const cur = () => ({ ...blank(t), ...clone(places[t.key] || {}) });
     const put = (fn) => (v) => {
       const p = cur();
@@ -524,6 +533,14 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
         ? h('div', { class: 'st-steps' }, t.up ? h('button', { class: 'ib text', onclick: () => go(t.up) }, 'the group it is in') : null, t.leaf && t.leaf !== t.key ? h('button', { class: 'ib text', onclick: () => go(t.leaf) }, 'only the part i clicked') : null)
         : null,
       flat && newer && assets.some((a) => a.file === (t.whole || t.key).slice(3)) ? h('div', { class: 'st-steps' }, h('button', { class: 'ib text', onclick: () => ((parts.file = (t.whole || t.key).slice(3)), (tab = 'files'), drawSide()) }, 'change the picture itself')) : null,
+      !flat && info.moves && (t.poses || t.someone)
+        ? h('div', { class: 'st-steps' }, h('button', { class: 'go small', onclick: async () => {
+            if (!t.poses) { const r = await ask({ do: 'look', key: t.someone }); if (!r?.thing) return; await pickKey(r.thing, null, true); }
+            poser.start(picked);
+            drawSide();
+            drawHint();
+          } }, places[t.key]?.body ? 'change its pose' : 'pose it'))
+        : null,
       flat
         ? [
             slide({ label: 'left and right', title: 'in heights of the thing itself, so it lands the same on a phone and a desktop', min: -4, max: 4, lo: -1e4, hi: 1e4, step: 0.01, get: () => cur().x, set: put((p, v) => (p.x = v)) }),
@@ -750,7 +767,7 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
     const lines = ['These changes were made by hand on the canvas of playmcp station, and are not saved into the game yet:', ''];
     for (const [id, t] of Object.entries(tunes)) lines.push(`- ${id.replace('|', ': ')} from ${t.was} to ${t.value}`);
     for (const [k, p] of Object.entries(places)) {
-      const parts = p.hide ? ['hide it'] : [k[0] === '2' ? (p.x || p.y) && `move by ${p.x} right and ${p.y} down, measured in its own drawn height` : p.p.some(Boolean) && `add [${p.p.join(', ')}] to its position (x, y, z)`, p.s && p.s !== 1 && `scale by ${p.s}`, p.r && `rotate by ${p.r} degrees`].filter(Boolean);
+      const parts = p.hide ? ['hide it'] : [k[0] === '2' ? (p.x || p.y) && `move by ${p.x} right and ${p.y} down, measured in its own drawn height` : p.p.some(Boolean) && `add [${p.p.join(', ')}] to its position (x, y, z)`, p.s && p.s !== 1 && `scale by ${p.s}`, p.r && `rotate by ${p.r} degrees`, p.body?.move ? `make this character do the move "${p.body.move}"` : p.body && `hold this character in the pose ${JSON.stringify(p.body.pose)}`].filter(Boolean);
       lines.push(`- ${k[0] === '2' ? `the picture ${k.slice(3)}` : `the three.js object at ${k.slice(3)}`}: ${parts.join(', ')}`);
     }
     for (const [f, s] of Object.entries(swaps)) lines.push(`- the file ${f} is replaced by one the person chose${s.name ? ` (${s.name})` : ''}`);
@@ -989,11 +1006,14 @@ export function mountStage(root, side, { h, icon, api, store, games, signedIn, h
     setMode = (m) => {
       mode = m;
       store.set('stage:mode', m);
-      cover.hidden = m !== 'arrange';
+      cover.hidden = poser.layer.hidden = m !== 'arrange';
       modes.redraw();
       if (m === 'play') frame.focus();
       drawHint();
     };
+    poser?.stop();
+    poser = mountPoser({ h, slide: (o) => slide(o), send, ask, moves: () => info.moves || [], places: () => places, set: (key, p) => { if (p) places[key] = p; else delete places[key]; if (picked?.key === key) picked.place = p || null; fresh(); }, commit, redraw: () => (drawSide(), drawHint()) });
+    screen.firstChild.append(poser.layer);
     root.replaceChildren(
       h(
         'div',

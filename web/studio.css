@@ -465,6 +465,18 @@ details summary { cursor: pointer; color: var(--dim); margin: 4px 0 10px; }
 .st-title small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
 .st-tabs { margin: 10px 14px 0; flex: none; }
 .st-tabs button { flex: 1; }
+.st-dots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
+.st-dots.on { display: block; }
+.st-dots.on[hidden] { display: none; }
+.st-dots.fix .pd::after { border-color: #ffc24a; }
+.st-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.st-chips button { padding: 6px 10px; background: var(--bg3); color: var(--text); border-radius: var(--r); }
+.st-chips button:hover { background: var(--line); }
+.st-chips button.on { background: var(--text); color: var(--bg); }
+.st-checks { display: grid; gap: 8px; margin: 14px 0; }
+.st-tick { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.st-tick input { accent-color: var(--red); }
+.st-fine summary { cursor: pointer; margin-bottom: 8px; }
 .st-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .st-name b { font: 700 20px var(--hand); min-width: 0; overflow-wrap: anywhere; }
 .st-name + small { display: block; margin-bottom: 12px; overflow-wrap: anywhere; }
@@ -640,3 +652,12 @@ a.st-row1:hover { background: var(--bg3); }
 .rd-items > li { padding: 9px 0; border-top: 1px solid var(--line); }
 .rockframe { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--bg); }
 #ver.new { color: var(--red); }
+.chat-free { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 4px; }
+.chat-free, .chat-side > * { flex: none; }
+.chat-free .ed-b { display: block; width: 100%; height: auto; padding: 8px 10px; text-align: left; margin-bottom: 8px; }
+.chat-free .ed-b.best { box-shadow: inset 3px 0 0 var(--red); }
+.chat-free .ed-b small { display: block; opacity: 0.75; }
+.chat-free progress { width: 100%; accent-color: var(--red); }
+.st-ways p { margin: 12px 0 6px; }
+.st-copy { display: flex; align-items: center; gap: 8px; background: var(--bg3); border-radius: var(--r); padding: 6px 6px 6px 12px; }
+.st-copy code { flex: 1; min-width: 0; overflow-wrap: anywhere; background: none; padding: 0; user-select: all; }

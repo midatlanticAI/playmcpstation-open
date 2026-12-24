@@ -2,6 +2,7 @@
 // browser doing the sign-in and the calls. Nothing of the builder's own (cache, sign-in,
 // samples, notes) goes in.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +17,7 @@ const write = (p, text) => {
 fs.rmSync(out, { recursive: true, force: true });
 
 // the screens
-for (const f of ['studio.js', 'studio-music.js', 'studio-music-kit.js', 'studio-chat.js', 'studio-room.js', 'studio-stage.js', 'studio-parts.js', 'studio-people.js', 'studio-checks.js', 'studio-icons.js', 'studio-3d.js', 'studio.css']) write(f, read(`web/${f}`));
+for (const f of ['studio.js', 'studio-music.js', 'studio-music-kit.js', 'studio-chat.js', 'studio-room.js', 'studio-stage.js', 'studio-parts.js', 'studio-pose.js', 'pose-dots.js', 'studio-people.js', 'studio-checks.js', 'studio-icons.js', 'studio-3d.js', 'studio.css']) write(f, read(`web/${f}`));
 write('station.js', read('hosted/station.js'));
 write(
   'index.html',
@@ -45,14 +46,24 @@ write(
   Cache-Control: no-cache
 /version.json
   Cache-Control: no-cache
+/install.*
+  Cache-Control: no-cache
+  Content-Type: text/plain; charset=utf-8
+/setup.md
+  Cache-Control: no-cache
+  Content-Type: text/plain; charset=utf-8
+/playmcp-station.zip
+  Cache-Control: no-cache
 `,
 );
 // what the programs people run ask, to know when a newer one is out
-write('version.json', JSON.stringify({ version: JSON.parse(read('package.json')).version }));
 // shared by link only for now: ask search engines to stay out
 write('robots.txt', 'User-agent: *\nDisallow: /\n');
 // the program people download, if it has been packed (python tools/pack.py)
 const zip = path.join(root, 'dist', `playmcp-studio-${JSON.parse(read('package.json')).version}.zip`);
+write('version.json', JSON.stringify({ version: JSON.parse(read('package.json')).version, ...(fs.existsSync(zip) ? { sha256: crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex') } : {}) }));
+// how it is set up
+for (const f of ['install.ps1', 'install.sh', 'setup.md', 'playmcp-station-setup.cmd']) write(f, read(`hosted/setup/${f}`));
 if (fs.existsSync(zip)) fs.copyFileSync(zip, path.join(out, 'playmcp-station.zip'));
 else console.log('no packed program yet: run python tools/pack.py first');
 

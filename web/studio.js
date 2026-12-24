@@ -1006,7 +1006,7 @@ function newsView(root) {
   if (!release) return root.replaceChildren(h('div', { class: 'blank' }, h('p', {}, 'this copy of the program is too old to say what changed.')));
   const old = release.latest && newer(release.latest, release.version);
   root.replaceChildren(h('div', { class: 'people' },
-    h('header', {}, h('h1', {}, 'what is new'), h('p', { class: 'dim' }, `you have version ${release.version}. `, old ? h('a', { href: 'https://playmcpstation.pages.dev/playmcp-station.zip' }, `download ${release.latest}`) : release.latest ? 'it is the newest one.' : 'the station site could not be asked whether there is a newer one.')),
+    h('header', {}, h('h1', {}, 'what is new'), h('p', { class: 'dim' }, `you have version ${release.version}. `, old ? h('span', {}, `to get ${release.latest}, run the set-up line again: `, h('code', {}, /Win/.test(navigator.platform) ? 'irm https://playmcpstation.pages.dev/install.ps1 | iex' : 'curl -fsSL https://playmcpstation.pages.dev/install.sh | sh')) : release.latest ? 'it is the newest one.' : 'the station site could not be asked whether there is a newer one.')),
     words(h, release.changes.replace(/^# .*\n/, ''))));
 }
 

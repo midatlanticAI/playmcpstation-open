@@ -72,9 +72,30 @@ async function mayReachPc() {
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) k === 'class' ? (e.className = v) : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
-  e.append(...kids);
+  e.append(...kids.filter((k) => k !== null));
   return e;
 }
+// three ways to the same place: a line to paste, a sentence for an ai, a file to double-click
+function ways() {
+  const win = /Win/.test(navigator.platform || navigator.userAgent);
+  const copy = (text) => {
+    const b = el('button', { class: 'ib text' }, 'copy');
+    b.onclick = () => navigator.clipboard.writeText(text).then(() => ((b.textContent = 'copied'), setTimeout(() => (b.textContent = 'copy'), 1500)));
+    return b;
+  };
+  const line = win ? `irm ${location.origin}/install.ps1 | iex` : `curl -fsSL ${location.origin}/install.sh | sh`;
+  const said = `set up playmcp station on this computer for me. the steps are at ${location.origin}/setup.md`;
+  return el(
+    'div',
+    { class: 'st-ways' },
+    el('p', {}, win ? 'press the windows key, type powershell, press enter, and paste this:' : 'open terminal and paste this:'),
+    el('div', { class: 'st-copy' }, el('code', {}, line), copy(line)),
+    el('p', {}, 'or tell claude code, codex or another ai that can use your computer:'),
+    el('div', { class: 'st-copy' }, el('code', {}, said), copy(said)),
+    win ? el('p', {}, 'or ', el('a', { href: '/playmcp-station-setup.cmd', download: '' }, 'download this file'), ' and double-click it. windows says it does not know who made it, because the file is not signed yet: press more info, then run anyway.') : null,
+  );
+}
+
 function connectScreen(found) {
   const state = el('b', { class: 'st-state' });
   const go = el('a', { class: 'go', href: `${HELPER}/pair?to=${encodeURIComponent(location.origin)}` }, 'connect this pc');
@@ -101,13 +122,12 @@ function connectScreen(found) {
       el(
         'ol',
         {},
-        el('li', {}, el('b', {}, 'get the program. '), el('a', { href: '/playmcp-station.zip', download: '' }, 'download it'), ', unpack it, and you need node.js 20 or newer.'),
-        el('li', {}, el('b', {}, 'start it. '), 'in its folder: ', el('code', {}, 'npm install'), ' once, then ', el('code', {}, 'npm start'), '. leave it running.'),
+        el('li', {}, el('b', {}, 'set it up. '), 'it takes about a minute and brings everything it needs.', ways()),
         el('li', {}, el('b', {}, 'connect. '), 'press the button below and say yes on the page your pc shows.'),
       ),
       el('div', { class: 'st-row' }, go, state),
       allow,
-      el('p', { class: 'dim' }, 'for the ai chat, install claude code or codex and sign in to them yourself. the station starts the program you installed, as itself, on your pc.'),
+      el('p', { class: 'dim' }, 'the ai chat works with claude code or codex if you have them, or with a free ai that runs on your pc. you pick that inside.'),
     ),
   );
   const timer = setInterval(async () => {

@@ -246,7 +246,36 @@ function withTimes(g, rel, text) {
 
 function runtime() {
   const read = (f) => fs.readFileSync(path.join(WEB_DIR, f), 'utf8');
-  return `window.__PLACES__=${JSON.stringify(game.draft.places)};\n${read('stage-hands.js')}\n${read('stage-edit.js')}`;
+  return `window.__PLACES__=${JSON.stringify(game.draft.places)};\n${read('stage-hands.js')}\n${poseCode(movesIn(game.draft.places))}\n${read('stage-edit.js')}`;
+}
+
+// ---------- poses and moves ----------
+// The posing code is written as modules, for the tests and the bench. A game gets it as one plain script.
+const MOVES_DIR = path.join(WEB_DIR, 'moves');
+export const moveList = () => JSON.parse(fs.readFileSync(path.join(MOVES_DIR, 'index.json'), 'utf8'));
+const movesIn = (places) => [...new Set(Object.values(places).map((p) => p.body?.move).filter(Boolean))];
+function poseCode(moves) {
+  const plain = (f) => fs.readFileSync(path.join(WEB_DIR, f), 'utf8').replace(/^import .*$/gm, '').replace(/^export \{.*\};?\s*$/gm, '').replace(/^export /gm, '');
+  const about = moveList();
+  const list = Object.fromEntries(moves.map((id) => [id, JSON.parse(fs.readFileSync(path.join(MOVES_DIR, `${id}.json`), 'utf8'))]));
+  // the first part names what the second one uses, and each keeps its own small helpers to itself
+  return `(function () {
+function make() {
+var A = (function () {
+${plain('pose-fit.js')}
+return { PARENT, JOINTS, fit };
+})();
+var B = (function (PARENT, JOINTS) {
+${plain('pose-body.js')}
+return { vec, makeBody, follow, start, readMove };
+})(A.PARENT, A.JOINTS);
+return Object.assign({}, A, B);
+}
+window.__poseKit = make();
+window.__poseKit.make = make;
+window.__MOVES__ = ${JSON.stringify({ about: about.about, joints: about.joints, rest: about.rest, list })};
+})();
+${fs.readFileSync(path.join(WEB_DIR, 'stage-pose.js'), 'utf8')}`;
 }
 
 // The hands must be in place before anything of the game's own runs.
@@ -295,6 +324,8 @@ async function answer(req, res) {
   }
 
   if (p === '/__stage/boot.js') return say(200, runtime(), TYPES['.js']);
+  const move = /^\/__stage\/moves\/([\w-]{1,60})\.json$/.exec(p);
+  if (move) return fs.existsSync(path.join(MOVES_DIR, `${move[1]}.json`)) ? say(200, fs.readFileSync(path.join(MOVES_DIR, `${move[1]}.json`)), TYPES['.json']) : say(404, 'No such move.');
   if (p === '/__stage/three.js' || p === '/__stage/three.core.js') return say(200, fs.readFileSync(path.join(ROOT, 'node_modules', 'three', 'build', p === '/__stage/three.js' ? 'three.module.js' : 'three.core.js')), TYPES['.js']);
 
   let rel = p.replace(/^\/+/, '');
@@ -494,6 +525,7 @@ export function about() {
     draft: g.draft,
     saved: g.saved,
     locks: g.locks,
+    moves: moveList().moves,
     canPutBack: backups(g).length > 0,
     ...tunesNow(),
   };
@@ -555,6 +587,26 @@ export function browse(dir) {
 // ---------- the draft ----------
 
 const num = (v, lo, hi) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : 0);
+const POSE = { hips: 3, bend: 3, look: 3, spin: 3, handL: 3, handR: 3, footL: 3, footR: 3, turnL: 3, turnR: 3, stepL: 3, stepR: 3, elbowL: 1, elbowR: 1, kneeL: 1, kneeR: 1 };
+function cleanBody(b) {
+  if (!b || typeof b !== 'object') return null;
+  const three = (v, far) => [0, 1, 2].map((i) => Math.round(num(v[i], -far, far) * 1e4) / 1e4);
+  const o = {};
+  if (b.pose && typeof b.pose === 'object') {
+    o.pose = {};
+    for (const [k, n] of Object.entries(POSE)) if (b.pose[k] !== undefined) o.pose[k] = n === 3 ? (Array.isArray(b.pose[k]) ? three(b.pose[k], 720) : [0, 0, 0]) : Math.round(num(b.pose[k], -720, 720) * 1e4) / 1e4;
+    if (b.pose.loose === true) o.pose.loose = true;
+  }
+  if (typeof b.move === 'string' && /^[\w-]{1,60}$/.test(b.move) && fs.existsSync(path.join(MOVES_DIR, `${b.move}.json`)) && b.move !== 'index') {
+    o.move = b.move;
+    const speed = num(b.speed ?? 1, 0.1, 4);
+    if (speed !== 1) o.speed = speed;
+  }
+  if (b.still === true) o.still = true;
+  const joints = Object.entries(b.joints || {}).filter(([k, v]) => /^[a-zA-Z]{2,10}$/.test(k) && Array.isArray(v)).slice(0, 25);
+  if (joints.length) o.joints = Object.fromEntries(joints.map(([k, v]) => [k, three(v, 1e6)]));
+  return Object.keys(o).length ? o : null;
+}
 export function cleanPlaces(p) {
   const out = {};
   for (const [k, v] of Object.entries(p || {}).slice(0, 2000)) {
@@ -563,7 +615,9 @@ export function cleanPlaces(p) {
     const r = num(v.r, -3600, 3600);
     const o = k[0] === '2' ? { x: num(v.x, -1e4, 1e4), y: num(v.y, -1e4, 1e4), s, r } : { p: [0, 1, 2].map((i) => num(v.p?.[i], -1e6, 1e6)), s, r };
     if (v.hide === true) o.hide = true;
-    const still = s === 1 && !r && !o.hide && (o.p ? o.p.every((n) => !n) : !o.x && !o.y);
+    const body = o.p && cleanBody(v.body);
+    if (body) o.body = body;
+    const still = s === 1 && !r && !o.hide && !o.body && (o.p ? o.p.every((n) => !n) : !o.x && !o.y);
     if (!still) out[k] = o;
   }
   return out;
@@ -774,7 +828,7 @@ export async function settleLocks({ open, free, back }) {
 // ---------- into the game ----------
 
 const newline = (s) => (s.includes('\r\n') ? '\r\n' : '\n');
-const placesFile = (places) => `window.__PLACES__=${JSON.stringify(places)};\n// Made by the canvas screen of playmcp station. The line above is what was moved; what follows applies it.\n${fs.readFileSync(path.join(WEB_DIR, 'stage-hands.js'), 'utf8')}`;
+const placesFile = (places) => `window.__PLACES__=${JSON.stringify(places)};\n// Made by the canvas screen of playmcp station. The line above is what was moved; what follows applies it.\n${fs.readFileSync(path.join(WEB_DIR, 'stage-hands.js'), 'utf8')}${Object.values(places).some((p) => p.body) ? `\n${poseCode(movesIn(places))}` : ''}`;
 
 // Every file the draft changes, as it will read: { files: [{ path, text, was }], missing: [ids] }
 async function changes(g) {

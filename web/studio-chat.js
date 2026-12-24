@@ -29,19 +29,35 @@ export function mountChat(root, { h, icon, api, store, about, places }) {
     side.replaceChildren(
       ...[
       h('h3', {}, 'who to ask'),
-      ...list.map((it) =>
+      ...list.filter((it) => it.chat).map((it) =>
         h(
           'button',
           { class: `chat-who${it.id === who ? ' on' : ''}`, disabled: !it.chat || !it.found, onclick: () => ((who = it.id), store.set('chat:who', who), drawSide(), drawTalk()) },
           icon(it.id === 'meshy' ? '3d' : 'chat', 22),
-          h('div', {}, h('b', {}, it.label), h('small', {}, it.found ? (it.chat ? 'on this pc · ready' : 'on this pc · no chat yet') : it.needsKey ? 'needs your key · not built yet' : 'not installed')),
+          h('div', {}, h('b', {}, it.label), h('small', {}, it.found ? (it.chat ? 'on this pc · ready' : 'on this pc · no chat yet') : it.id === 'local' ? 'not set up yet · see below' : 'not installed')),
         ),
       ),
-      h('p', { class: 'dim' }, can.length ? 'these are the AI programs on this pc. they answer with your own sign-in and plan. they can read and explain; they cannot press the studio\'s buttons or spend your credits.' : 'no AI program was found on this pc. install claude code or codex and it appears here.'),
-      who ? h('button', { class: 'ed-b', title: 'opens the program itself in a terminal window on this pc, signed in as you', onclick: async (e) => { const r = await api('/api/terminal', { helper: who }); e.target.textContent = r.ok ? 'opened on your pc' : r.error || 'it could not be opened'; } }, 'open it in a terminal') : null,
+      h('p', { class: 'dim' }, can.length ? 'these are the AI programs on this pc. they answer with your own sign-in and plan. they can read and explain; they cannot press the studio\'s buttons or spend your credits.' : 'nobody here yet. claude code and codex work with a plan you pay for. the one below is free and needs no account.'),
+      freeOne(),
+      who && who !== 'local' ? h('button', { class: 'ed-b', title: 'opens the program itself in a terminal window on this pc, signed in as you', onclick: async (e) => { const r = await api('/api/terminal', { helper: who }); e.target.textContent = r.ok ? 'opened on your pc' : r.error || 'it could not be opened'; } }, 'open it in a terminal') : null,
       turns().length ? h('button', { class: 'ib text', onclick: () => (store.set(key(), []), drawTalk(), drawSide()) }, 'start a new chat') : null,
       ].filter(Boolean),
     );
+  }
+
+  // the free one: what is missing, and one button for the next step
+  function freeOne() {
+    const s = list.find((it) => it.id === 'local')?.local;
+    if (!s) return null;
+    const g = s.getting;
+    const kids = !s.running
+      ? [h('p', {}, 'a free ai that runs on this pc needs ollama. install it and it shows up here.'), h('a', { class: 'ed-b', href: 'https://ollama.com/download', target: '_blank', rel: 'noopener' }, 'get ollama')]
+      : g && !g.error
+        ? [h('p', {}, g.of ? `loading ${g.model}: ${(g.done / 1e9).toFixed(1)} of ${(g.of / 1e9).toFixed(1)} gb` : `loading ${g.model}…`), h('progress', { max: g.of || 1, value: g.done })]
+        : s.models.some((m) => m.here)
+          ? [h('p', { class: 'dim' }, `${s.models.find((m) => m.here && m.best)?.name || s.models.find((m) => m.here).name} answers on this pc. nothing you ask it leaves the pc, and it knows less than the paid ones.`)]
+          : [g?.error ? h('p', { class: 'bad' }, `it did not load: ${g.error}`) : null, h('p', {}, `pick one to load. this pc has ${s.memory} gb of memory.`), ...s.models.map((m) => h('button', { class: `ed-b${m.best ? ' best' : ''}`, onclick: async (e) => { e.target.disabled = true; const r = await api('/api/local-ai/get', { model: m.id }); if (!r.ok) e.target.textContent = r.error; else look(); } }, `load ${m.name} · ${m.gb} gb`, h('small', {}, m.best ? `suits this pc. ${m.says}` : m.says)))];
+    return h('div', { class: 'chat-free' }, h('h3', {}, 'free, on this pc'), ...kids.filter(Boolean));
   }
 
   function drawTalk() {
@@ -78,12 +94,17 @@ export function mountChat(root, { h, icon, api, store, about, places }) {
     drawSide();
   }
 
-  api('/api/integrations').then((r) => {
+  let gone = false;
+  const look = () => api('/api/integrations').then((r) => {
+    if (gone) return;
+    if (r.list?.some((it) => it.id === 'local' && (it.local.getting || !it.local.running) && !(it.local.getting?.error))) setTimeout(look, it0(r));
     list = r.list || [];
     if (!list.some((it) => it.id === who && it.chat && it.found)) who = list.find((it) => it.chat && it.found)?.id || '';
     drawSide();
-    drawTalk();
+    if (!busy) drawTalk();
   });
+  const it0 = (r) => (r.list.find((it) => it.id === 'local').local.getting ? 1200 : 6000);
+  look();
   drawTalk();
-  return () => clearInterval(timer);
+  return () => ((gone = true), clearInterval(timer));
 }
