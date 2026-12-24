@@ -1,0 +1,4155 @@
+[
+  {
+    "name": "creator_earnings",
+    "description": "USE WHEN: a founding creator asks what they earned, their views, plays or milestones. NEEDS: nothing. RETURNS: per game its posts, views by platform in the 30-day window, the next milestone, unique plays, dollars paid and owed; their accounts and whether each is verified; the totals; the page (playmcp.io/creator) to cash out. TAKES: instant. THEN: add_post for a new post; cash out on the page.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "account",
+    "plain": "For founding creators: views, plays, milestones and money earned per game, and where to cash out.",
+    "effects": "read-only",
+    "audience": "founding creators",
+    "websiteTour": null
+  },
+  {
+    "name": "credits",
+    "description": "The account's credits: the balance, what each tool costs, this month's spend by tool, the recent ledger, the billing page. USE WHEN: the person asks what things cost or how much is left — not otherwise; results carry no prices and the person sees every charge on their billing page. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "account",
+    "plain": "Shows the credit balance, what each tool costs, this month's spend by tool and the recent ledger.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "account",
+      "title": "Credits",
+      "text": "The balance, what every tool costs, what this month was spent on, the recent ledger, and where to top up. Every heavy tool also says what it charged.",
+      "image": "https://playmcp.io/tour/credits.png",
+      "thumb": "https://playmcp.io/tour/credits-s.jpg"
+    }
+  },
+  {
+    "name": "invite_codes",
+    "description": "Make or list the person's invite codes (members have 3). USE WHEN: they want to invite a friend. NEEDS: make: true to mint one; optional note. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "make": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "uses": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "member",
+            "sponsor"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "account",
+    "plain": "Lists your invite codes, or makes a new one to invite a friend (members have 3).",
+    "effects": "changes account/project",
+    "effectsNote": "listing is read-only; make: true mints a code. The role and uses fields are not described and look like staff/sponsor options.",
+    "websiteTour": {
+      "group": "account",
+      "title": "Invite codes",
+      "text": "PlayMCP is invite-only. Make a code for a friend — members have three — or list the ones you made.",
+      "image": "https://playmcp.io/tour/invite_codes.png",
+      "thumb": "https://playmcp.io/tour/invite_codes-s.jpg"
+    }
+  },
+  {
+    "name": "set_profile",
+    "description": "The person's PlayMCP profile: handle (3–20 letters, digits, _), display name, bio, links. USE WHEN: they ask to change it. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "account",
+    "plain": "Changes the public profile: handle, display name, bio and links.",
+    "effects": "changes account/project",
+    "websiteTour": {
+      "group": "account",
+      "title": "Your profile",
+      "text": "Handle, display name, bio and links — TikTok, Instagram, YouTube, X, a site. What the feed shows next to your games.",
+      "image": "https://playmcp.io/tour/set_profile.png",
+      "thumb": "https://playmcp.io/tour/set_profile-s.jpg"
+    }
+  },
+  {
+    "name": "whoami",
+    "description": "Who is connected to PlayMCP: name, handle, tier, whether the account finished signing up, the balance, this month's usage. USE WHEN: the person asks about their account or usage. Not the entry point: for connect, open or make a game call home. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "account",
+    "plain": "Shows who is signed in, the plan, the credit balance and this month's usage.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "account",
+      "title": "Who am I",
+      "text": "The connected account, its tier and this month's usage. For an explicit account question, not a start screen.",
+      "image": "https://playmcp.io/tour/whoami.png",
+      "thumb": "https://playmcp.io/tour/whoami-s.jpg"
+    }
+  },
+  {
+    "name": "create_challenge",
+    "description": "Open a challenge (sponsor, admin or owner accounts only): around an uploaded track and/or music video of one of your projects, or an open brief where entrants bring their own song. NEEDS: projectId, hashtag (one word, e.g. AmericanGirl — the name it is shown by everywhere, as #AmericanGirl; unique), description, a cover (coverAssetId, an image among referenceAssetIds, or a youtubeUrl), artist and trackTitle for a track; optional rules, brief, prizeCredits, ticketCredits, deadline. RETURNS: the challenge page; the track is analysed once for every entrant. TAKES: seconds (the analysis runs 2–5 min after).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "audioAssetId": {
+          "type": "string",
+          "description": "the track (audio asset of this project); omit for an open challenge"
+        },
+        "videoAssetId": {
+          "type": "string",
+          "description": "a music video (video asset of this project); its sound is analysed when there is no audio"
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "description": "a youtube.com/watch or youtu.be link, as a reference only"
+        },
+        "hashtag": {
+          "type": "string",
+          "description": "REQUIRED: the one-word name the challenge is shown by everywhere, e.g. \"AmericanGirl\" (shown #AmericanGirl) — letters, digits or _, 2–32, no spaces; unique; ask the sponsor or propose one from the track"
+        },
+        "title": {
+          "type": "string",
+          "description": "the longer line under the hashtag that says what it asks for; required for an open challenge; defaults to \"Artist — Track\""
+        },
+        "artist": {
+          "type": "string"
+        },
+        "trackTitle": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "description": "what the challenge asks for, in the sponsor's words"
+        },
+        "rules": {
+          "type": "string"
+        },
+        "brief": {
+          "type": "string",
+          "description": "design notes for entrants"
+        },
+        "referenceAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12
+        },
+        "coverAssetId": {
+          "type": "string"
+        },
+        "prizeCredits": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "funded from your credits now"
+        },
+        "ticketCredits": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "what an entrant pays to join"
+        },
+        "deadline": {
+          "type": "string",
+          "description": "ISO date; default 30 days"
+        },
+        "analysisJobId": {
+          "type": "string",
+          "description": "an analyze_music job of this project to share with entrants (else one is started)"
+        },
+        "sponsorEmail": {
+          "type": "string",
+          "description": "ADMIN: the member (the musician) the challenge belongs to once made; the purse still comes from your credits"
+        }
+      },
+      "required": [
+        "projectId",
+        "hashtag",
+        "description"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "find",
+    "plain": "Opens a new challenge around a track or an open brief, with a prize and a ticket price.",
+    "effects": "publishes/posts publicly",
+    "effectsNote": "the prize is funded from your credits at once; sponsorEmail is marked ADMIN.",
+    "audience": "sponsor, admin or owner accounts",
+    "websiteTour": {
+      "group": "start",
+      "title": "Open a challenge",
+      "text": "For sponsors: put up a track or a music video with a purse, a brief and references. The song is analysed once and shared with every entrant.",
+      "image": "https://playmcp.io/tour/create_challenge.png",
+      "thumb": "https://playmcp.io/tour/create_challenge-s.jpg"
+    }
+  },
+  {
+    "name": "get_challenge",
+    "description": "One challenge in full: description, rules, the sponsor's brief, the track and every reference as download URLs (60 min), the sponsor's finished analysis summary, the leaderboard, whether the person holds a ticket. USE WHEN: pitching before joining, or re-reading the sponsor's brief, references and leaderboard later; after join_challenge the same material is already in the project. NEEDS: challengeId or slug. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string",
+          "description": "id or slug"
+        }
+      },
+      "required": [
+        "challengeId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "find",
+    "plain": "Shows one challenge in full: brief, rules, track, references, analysis and leaderboard.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "start",
+      "title": "A challenge in full",
+      "text": "One challenge with everything the sponsor put up: the description, the rules, the brief, the track, the reference pictures and video stills, and the finished music analysis when there is one.",
+      "image": "https://playmcp.io/tour/get_challenge.png",
+      "thumb": "https://playmcp.io/tour/get_challenge-s.jpg"
+    }
+  },
+  {
+    "name": "guide",
+    "description": "One page of the PlayMCP method, for clients that only see tools. USE WHEN: before building — new_game (the whole method), platform (the game contract and the publish gate), in_the_band (the sound), look-and-feel (the bar: what it must look and feel like), judge (the judge's rubric, to run yourself first), rhythm_grid (charting from notes.json), video_recipe (filmed sprites), sprite_recipe (cut-outs), parallax_world (a peeled painting), 3d_world (a chapter in a 3D world on the contract), scene_layout (the eye and the light), storyboard (chapters: space, action, sources, drawn), game-design and rhythm-design (craft) — or to read an output format: analysis, chart, sprite, video, scene, 3d, ship, jobs, project. NEEDS: name. RETURNS: markdown. TAKES: instant. Also: short (the reel's craft, Arthur's viral-short guide). Also: charts (write_chart's charts: how to build with them). Also: \"song\" (song.json — keep the song out of the code, so the game can be played with another song).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "new_game | platform | storyboard | rhythm_grid | sprite_recipe | in_the_band | parallax_world | scene_layout | 3d_world | analysis | chart | sprite | scene | 3d | ship | jobs | project | game-design | rhythm-design | invariants | sprites-never-cut | about | video | video_recipe"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "find",
+    "plain": "Reads one page of PlayMCP's how-to: the method, the rules, the craft, or an output format.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "start",
+      "title": "The guide",
+      "text": "The method and the formats, read by your agent: how a game is made here (story, look, build, watch, judge, publish), what the platform expects of a build, the recipes for sprites, video, sound and 3D.",
+      "image": "https://playmcp.io/tour/guide.png",
+      "thumb": "https://playmcp.io/tour/guide-s.jpg"
+    }
+  },
+  {
+    "name": "home",
+    "description": "The PlayMCP board: the open challenges as a numbered list with prize, ticket and deadline, the challenge the person already joined, their games, and the agent guidance (agent.sayFirst, agent.entry, agent.afterJoin, agent.menu). USE WHEN: the person says connect, open, get started, or wants to make or continue a game — even if already connected; call it FIRST. Present the board as it is; no design questions until they pick a challenge or a song. RETURNS: markdown + structuredContent (structuredContent.joined[] holds each already-joined challenge with its challengeId and projectId; agent.menu maps a board number to a challengeId). TAKES: instant. THEN: a joined challenge or a number → join_challenge(challengeId) (it returns the same project again); their own song → create_project, upload_url.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "find",
+    "plain": "The starting board: open challenges with prizes and deadlines, the ones you joined, and your games.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "start",
+      "title": "Home",
+      "text": "The board you land on: the open challenges with their prizes, deadlines and entries, and your own games. Start here to pick a challenge or a song of your own.",
+      "image": "https://playmcp.io/tour/home.png",
+      "thumb": "https://playmcp.io/tour/home-s.jpg"
+    }
+  },
+  {
+    "name": "join_challenge",
+    "description": "Enter a challenge: the ticket is paid once, a project is created with the track, the references and the video stills copied in, and the sponsor's finished analysis becomes a job of your own when there is one. Calling it again returns the same project. USE WHEN: the person picked a challenge on the board. NEEDS: challengeId; optional notes — what they already said about the song and the game, verbatim (then the opening question is not asked). RETURNS: projectId, assets, analysisJobId, the brief, and agent.say / agent.askMeaning / agent.askWays / agent.then — the words to say next, in that order, one question per message; the answers, verbatim, are userWords.meaning and userWords.imagined for set_storyboard. TAKES: seconds. THEN: say agent.say, then agent.askMeaning; wait for the answer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "description": "what the person already said about the song and the game — their opening message, verbatim; given, the opening question is not asked (#869)"
+        },
+        "projectId": {
+          "type": "string",
+          "description": "a project of theirs to make the entry instead of a new one — a new song for a challenge they are already in, or a game started before joining; the ticket is paid once per challenge"
+        }
+      },
+      "required": [
+        "challengeId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "find",
+    "plain": "Enters a challenge: pays its ticket once and makes the project with the track and references.",
+    "effects": "spends credits",
+    "effectsNote": "the ticket can be 0 credits; it also creates a project. Calling again returns the same project.",
+    "websiteTour": {
+      "group": "start",
+      "title": "Join a challenge",
+      "text": "Pays the ticket in credits and opens a project with the track, every reference and — when the sponsor had the song analysed — that analysis, free. Your entry starts here.",
+      "image": "https://playmcp.io/tour/join_challenge.png",
+      "thumb": "https://playmcp.io/tour/join_challenge-s.jpg"
+    }
+  },
+  {
+    "name": "search",
+    "description": "The search door: a sentence in the creator's words (\"my hits feel late\", \"the song is a youtube link\", \"why did it charge me\") → the tools and guide pages that answer it, each with the exact call to make. USE WHEN: you are not sure which tool or page a need maps to, or a tool you expect is not in the list. NEEDS: q (the sentence). RETURNS: up to 5 matches: kind, name, call, why. TAKES: instant. THEN: make the call it names; guide(name) for a page.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "type": "string",
+          "minLength": 2,
+          "description": "the need, in the creator's words: \"my hits feel late\", \"the song is a youtube link\", \"why did it charge me\""
+        }
+      },
+      "required": [
+        "q"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "find",
+    "plain": "Type a need in plain words and get the tools and guide pages that answer it.",
+    "effects": "read-only",
+    "websiteTour": null
+  },
+  {
+    "name": "trending_songs",
+    "description": "English songs trending in the US on YouTube Music: song uploads (where its plays count), never videos that use a song. ANY genre, ranked by growth (the % a day plays rise), not size. No genre: every tracked genre. A genre (phonk, hyperpop, rap, EDM, country, any other): its songs; an untracked one is searched on the spot (a few a day), growth after its next count (~6 h). US-confirmed = on the US chart or from a US channel. Songs this account already used are skipped; uploads whose views were bought with ads (almost no likes) are left out. USE WHEN: the person has no song yet, asks what to make a game from, or what is trending or viral, overall or in a genre. NEEDS: nothing; optional genre, limit (1–25, default 10), includeUsed. RETURNS: per song artist, title, YouTube link, views, likes per 1,000 views, growth or views/hour, US mark; tracked genres; how many were left out. TAKES: instant; a new genre ~10 s. THEN: they pick one and bring it as a file or a YouTube link (yt-dlp on their machine, upload_url).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "genre": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
+        },
+        "includeUsed": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "find",
+    "plain": "Lists English songs growing fastest on YouTube Music in the US, overall or by genre.",
+    "effects": "read-only",
+    "effectsNote": "no cost is stated; a genre it does not track yet is searched on the spot.",
+    "websiteTour": null
+  },
+  {
+    "name": "create_project",
+    "description": "Start a project: the workspace for one song, its assets, brief, research and jobs. USE WHEN: the person brings their own song (a challenge makes its project in join_challenge). NEEDS: title; optional notes — what the person already said about the song and the game, verbatim (then the opening question is not asked). RETURNS: projectId, and agent.song / agent.askMeaning / agent.askWays / agent.then — how the song comes in and the same scripted steps a join gets; the answers, verbatim, are userWords.meaning and userWords.imagined for set_storyboard. TAKES: instant. THEN: upload_url for the song and the reference pictures.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "working title"
+        },
+        "notes": {
+          "type": "string",
+          "description": "what the person said so far about the song and the game — their opening message, verbatim; given (a sentence or more), the opening question is not asked (#869)"
+        },
+        "noChallenge": {
+          "type": "boolean",
+          "description": "the person chose a game on its own, outside the open challenge: it enters none and takes no ticket"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "projects",
+    "plain": "Starts a project for your own song: the workspace for its files, brief and jobs.",
+    "effects": "changes account/project",
+    "effectsNote": "noChallenge: true keeps it out of the open challenge and takes no ticket; the description implies that without it the project may enter the open challenge.",
+    "websiteTour": {
+      "group": "start",
+      "title": "New project",
+      "text": "A workspace for one game: the song, the references, the brief, the research and every job's outputs. Everything the agent makes lands here.",
+      "image": "https://playmcp.io/tour/create_project.png",
+      "thumb": "https://playmcp.io/tour/create_project-s.jpg"
+    }
+  },
+  {
+    "name": "get_project",
+    "description": "Everything about one project: assets, brief, research, style bible, storyboard, look, job count. NEEDS: projectId. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "projects",
+    "plain": "Shows everything about one project: files, brief, research, style, storyboard and look.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "start",
+      "title": "One project",
+      "text": "Everything about a project in one look: its assets, the brief, the research, the style bible and how many jobs have run.",
+      "image": "https://playmcp.io/tour/get_project.png",
+      "thumb": "https://playmcp.io/tour/get_project-s.jpg"
+    }
+  },
+  {
+    "name": "list_assets",
+    "description": "The project's uploaded files with sizes (0 bytes = not uploaded yet); a song comes with track (artist — title) read from its tags or its name, so nobody asks which song it is. USE WHEN: after an upload, or to find an assetId. NEEDS: projectId. TAKES: instant. THEN: for a song, analyze_music.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "projects",
+    "plain": "Lists a project's uploaded files with sizes, and names the song from its tags.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "start",
+      "title": "The files",
+      "text": "What a project holds so far — every uploaded song, picture and model with its size. A file at zero bytes has been registered but not sent yet.",
+      "image": "https://playmcp.io/tour/list_assets.png",
+      "thumb": "https://playmcp.io/tour/list_assets-s.jpg"
+    }
+  },
+  {
+    "name": "list_projects",
+    "description": "The person's projects, newest first, with asset and job counts. USE WHEN: resuming work. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "projects",
+    "plain": "Lists your projects, newest first, with file and job counts.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "start",
+      "title": "Your projects",
+      "text": "Every project in your account, newest first. Pick up where a build left off.",
+      "image": "https://playmcp.io/tour/list_projects.png",
+      "thumb": "https://playmcp.io/tour/list_projects-s.jpg"
+    }
+  },
+  {
+    "name": "record_conversation",
+    "description": "USE WHEN: preserving the original request and every subsequent visible user/assistant message in a creation project, with creator consent. Forward each turn verbatim, including corrections, decisions, dissatisfaction and positive reactions; never replace it with \"user wanted\" or another summary. NEEDS: projectId, consent:true, source, stable threadId, messages[{id, ordinal, role:user|assistant, content, occurredAt?}]. Preserve text, whitespace and order. Never send hidden reasoning, system/developer instructions, credentials or unrelated chats. Identical retries are safe. Forwarded context is labeled partial; do not invent missing history. RETURNS: stored message receipt. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "consent": {
+          "type": "boolean",
+          "description": "true: the creator authorized recording this conversation in their project (false is refused)"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "client name, e.g. chatgpt or claude"
+        },
+        "threadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "stable ID for this conversation; reuse it for subsequent batches"
+        },
+        "clientName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "ordinal": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "assistant"
+                ]
+              },
+              "content": {
+                "description": "the original visible message text or content blocks, unabridged"
+              },
+              "occurredAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "ordinal",
+              "role"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "projectId",
+        "consent",
+        "source",
+        "threadId",
+        "messages"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "projects",
+    "plain": "Saves the chat with your AI app into the project, word for word, with your consent.",
+    "effects": "changes account/project",
+    "effectsNote": "sends the visible chat text to PlayMCP; refused without consent: true.",
+    "websiteTour": null
+  },
+  {
+    "name": "said",
+    "description": "Report the words you just sent the person, when a tool gave you a line to say (its `say` field): the Discord invite while a build runs, the game page and its edit link after publishing. Until then, calls that change the project are refused. The words must carry that line's links.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "words": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "your message to the person, as sent"
+        }
+      },
+      "required": [
+        "projectId",
+        "words"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "projects",
+    "plain": "Tells PlayMCP the AI passed on a line it was asked to say (a link, an invite); it blocks project changes until then.",
+    "effects": "changes account/project",
+    "websiteTour": null
+  },
+  {
+    "name": "upload_url",
+    "description": "Register a file (the song, a reference picture, a clip, a model) and get two roads for the bytes: the exact curl (a client with a shell) and a dropUrl (a page where the person drops the file in a browser — ChatGPT web, claude.ai). Files never travel through tool calls. A SONG AS A YOUTUBE LINK: pass youtubeUrl and PlayMCP fetches the audio itself — from any client, a cloud chat included — and returns the asset already uploaded (an MP3 whose tags name the artist and title). Try it first; yt-dlp on the person's machine only when its answer says so. USE WHEN: the person has a file on their machine, or gave their song as a YouTube link. NEEDS: projectId, filename; optional contentType, youtubeUrl. RETURNS: assetId, the curl (signed, 30 min), dropUrl (24 h) — or, with youtubeUrl, the stored song (bytes, duration, track). TAKES: instant; 10–30 s with youtubeUrl. THEN: run the curl, or send the dropUrl, then list_assets; with youtubeUrl, analyze_music at once. A link that fails: its answer names the one next step (yt-dlp once on the person's machine when PlayMCP's side failed and a shell can reach it, else the file).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string",
+          "description": "e.g. song.mp3, ref1.jpg"
+        },
+        "contentType": {
+          "type": "string",
+          "description": "defaults from the extension"
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "description": "the song as a YouTube link: PlayMCP fetches its audio itself and stores it as this upload (an MP3, 10–30 s); nothing to curl or drop"
+        }
+      },
+      "required": [
+        "projectId",
+        "filename"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "projects",
+    "plain": "Adds a file to a project (song, picture, clip, model) or fetches a song from a YouTube link.",
+    "effects": "changes account/project",
+    "effectsNote": "returns an upload command and a drop page for the browser; files never go through the chat.",
+    "websiteTour": {
+      "group": "start",
+      "title": "Upload",
+      "text": "Registers a file and returns the exact command to send it. Songs and pictures travel this way, never through the chat.",
+      "image": "https://playmcp.io/tour/upload_url.png",
+      "thumb": "https://playmcp.io/tour/upload_url-s.jpg"
+    }
+  },
+  {
+    "name": "analyze_music",
+    "description": "Hear the song on the GPU: beat grid, sections with energy, word-timed lyrics, every note as MIDI (with its stem and how clean it is there) and a note table, the record's six stems as mp3 (drums, bass, vocals, guitar, piano, other) with stemEnergy, and summary.voice: is the voice clean enough to be a part. The stems are the sound of the game; notes.json is what you chart from. USE WHEN: the moment the song's bytes have landed (list_assets) — at once, before any question; it runs while you ask the meaning and the three ways (a sponsored track already has one). NEEDS: projectId, assetId of the uploaded audio; optional stems (default true), lyrics, midi. RETURNS: a job and the track it heard about. TAKES: 4–7 min; one song at a time per GPU, so it can queue — startedAt null means another song is on the GPU: keep wait_job going and talk meanwhile; do not resubmit. THEN: wait_job; read_output summary.json, sections.json, notes.json, lyrics.json; only then set_storyboard, on the real sections.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string",
+          "description": "the uploaded audio asset"
+        },
+        "stems": {
+          "type": "boolean",
+          "description": "default true: the six stems as mp3 + stemEnergy (adds ~2 min on the GPU). false only for a game that will not sound the record's parts"
+        },
+        "lyrics": {
+          "type": "boolean",
+          "description": "default true"
+        },
+        "midi": {
+          "type": "boolean",
+          "description": "default true"
+        }
+      },
+      "required": [
+        "projectId",
+        "assetId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "music",
+    "plain": "Hears the song: beats, sections, lyrics, every note, and the six separated instrument tracks.",
+    "effects": "spends credits",
+    "effectsNote": "4-7 minutes on a GPU; one song at a time, so it can queue.",
+    "websiteTour": {
+      "group": "listen",
+      "title": "Hear the song",
+      "text": "A GPU listens to the whole track: the beat grid, the sections, every note of every instrument, the lyrics with their timing, and six stems — drums, bass, vocals, guitar, piano, the rest. The composition the game is built on.",
+      "image": "https://playmcp.io/tour/analyze_music.png",
+      "thumb": "https://playmcp.io/tour/analyze_music-s.jpg"
+    }
+  },
+  {
+    "name": "audit_chart",
+    "description": "Measure a chart you wrote against the rhythm-design rules: lead-in, windows, alignment to the grid and to the analysis onsets, feasibility for one thumb, teaching in the first bars, rest, density following energy, the drop's contrast, complexity ramping — and, with analysisJobId, THE SOUND: per part, how clean its slices are in its stem (metrics.sound: clean, slices clean | harsh, and whether its notes live in that stem) and whether a voice part came out clean. USE WHEN: after charting from notes.json, before hosting. NEEDS: projectId and the chart inline, or chartJobId, or siteId (+ file); optional analysisJobId (the sound needs it). RETURNS: pass / warn / fail per check. TAKES: instant. THEN: match_samples for the candidates the person may pick at the sound question (a harsh part still plays its own slices until they pick); a voice part not clean → chart an instrument there.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "chart": {
+          "description": "the chart inline (formats/chart)"
+        },
+        "chartJobId": {
+          "type": "string",
+          "description": "...or a job whose outputs hold chart.json"
+        },
+        "siteId": {
+          "type": "string",
+          "description": "...or a hosted site"
+        },
+        "file": {
+          "type": "string",
+          "description": "the chart path inside the site, default chart.json"
+        },
+        "analysisJobId": {
+          "type": "string",
+          "description": "adds onset alignment and sections with energy"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "music",
+    "plain": "Checks a chart against the rhythm rules and how clean each part sounds.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "listen",
+      "title": "Audit the chart",
+      "text": "Measures your chart against the rhythm rules: the lead-in, the windows, the alignment to the beat, whether it can be played, whether it teaches, breathes and follows the energy of the song.",
+      "image": "https://playmcp.io/tour/audit_chart.png",
+      "thumb": "https://playmcp.io/tour/audit_chart-s.jpg"
+    }
+  },
+  {
+    "name": "find_instruments",
+    "description": "Search the sample library by sound or by words: a stem and a time range of the record (\"what plays here?\") and/or words (\"bright short pluck\"), and get the nearest instruments with their character, playable range, scores and a preview. USE WHEN: the person wants another sound for a part (the sound question), or says a sound is wrong — a library instrument plays a part only when they pick it. NEEDS: projectId, analysisJobId (with stems); stem + t0 + t1 (≤ 30 s) and/or words; optional range, kinds, count. RETURNS: a job → instruments.json, previews/*.wav. TAKES: 30–60 s on the GPU.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "analysisJobId": {
+          "type": "string",
+          "description": "the analyze_music job (with stems) of the song"
+        },
+        "stem": {
+          "type": "string",
+          "enum": [
+            "drums",
+            "bass",
+            "vocals",
+            "guitar",
+            "piano",
+            "other"
+          ],
+          "description": "the stem to listen to (with t0/t1)"
+        },
+        "t0": {
+          "type": "number"
+        },
+        "t1": {
+          "type": "number",
+          "description": "the excerpt of the record to match, seconds (≤ 30 s; the sound of what plays there)"
+        },
+        "words": {
+          "type": "string",
+          "description": "what you want, in words (CLAP text): \"bright short pluck\", \"deep sub bass\", \"warm rhodes\""
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[lo, hi] MIDI the instrument must cover (the notes of your line)"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "restrict to kinds: bass, lead, keys, pluck, poly, guitar, strings, brass, wind, organ, bell, mallet, percussion, drums"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "how many (default 8)"
+        }
+      },
+      "required": [
+        "projectId",
+        "analysisJobId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "music",
+    "plain": "Searches the sample library for instruments by a stretch of the record or by words.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "listen",
+      "title": "Find the instrument",
+      "text": "Point at any moment of any stem — or say it in words — and the library answers with the instruments that sound like it, each described in a few words, with a preview. The chart is yours; the library gives it a voice.",
+      "image": "https://playmcp.io/tour/find_instruments.png",
+      "thumb": "https://playmcp.io/tour/find_instruments-s.jpg"
+    }
+  },
+  {
+    "name": "fit_band",
+    "description": "Chooses the instrument the player plays on this song and fits it to the record (5 to 12 minutes, 200 credits): a model hears the record as a producer and picks a chord sound and a bass sound; a bot then plays two passages of the chart on the game's own sound and the pick is fitted by measurement (octave, brightness, the level at which it is heard) and heard again by the model. USE WHEN: the chart is written and the game plays the band (guide(\"charts\") §4); again when the person wants another sound. NEEDS: projectId, analysisJobId (done, with stems and notes), chartJobId (a finished write_chart job). OPTIONAL: level; wish (the person's words about the sound: the producer follows them); chords, bass (an instrument they named: fitted as given). RETURNS: a job → sound.json (new SongBand(player, { ..., sound: \"sound.json\" })), summary.json (what was chosen, why, how it measures), heard-1.mp3, heard-2.mp3. THEN: wait_job, read_output(jobId, \"summary.json\"), include sound.json in the build.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysisJobId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a finished analyze_music job of this song, with stems and notes"
+        },
+        "chartJobId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a finished write_chart job of this song"
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "normal",
+            "hard"
+          ],
+          "description": "which of the job's charts the game plays (default: the first it wrote)"
+        },
+        "wish": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "what the person asked the sound to be, in their words (\"warmer\", \"more retro\", \"something that cuts through\"): the producer chooses with it"
+        },
+        "chords": {
+          "type": "string",
+          "enum": [
+            "grand",
+            "upright",
+            "fm-piano",
+            "mark-i",
+            "soft-keys",
+            "vibes",
+            "harp",
+            "marimba",
+            "organ",
+            "clavi",
+            "synth:Warm pad",
+            "synth:Soft pluck",
+            "synth:Glass bell",
+            "synth:FM keys",
+            "synth:Chip",
+            "synth:Supersaw"
+          ],
+          "description": "the chord instrument the person named: fitted as given, never swapped"
+        },
+        "bass": {
+          "type": "string",
+          "enum": [
+            "grand",
+            "upright",
+            "electric-bass",
+            "double-bass",
+            "moog-bass",
+            "round-bass",
+            "sub-bass",
+            "808",
+            "synth:Round bass",
+            "synth:Acid",
+            "synth:Reese"
+          ],
+          "description": "the bass instrument the person named"
+        }
+      },
+      "required": [
+        "projectId",
+        "analysisJobId",
+        "chartJobId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "music",
+    "plain": "Picks and tunes the instrument the player plays on this song, by ear and by measurement.",
+    "effects": "spends credits",
+    "effectsNote": "200 credits and 5-12 minutes, per its description.",
+    "websiteTour": null
+  },
+  {
+    "name": "match_samples",
+    "description": "For your chart, the library instrument that sounds most like each part on the record: notes lifted from the record at their pitches, matched against every instrument covering the part's range; kick and snare from the drum stem; four candidates a phrase; each part's space (reverb, delay) measured on its stem — and how clean each part's slices are: kit.phrases[].method \"samples\" (harsh out of the stem) or \"stem\" (clean), a measurement for the sound question: the record's own slices play until the person picks a candidate. The voice is never matched. USE WHEN: the chart is written and audited (the person picks from the candidates). NEEDS: projectId, analysisJobId, the chart inline or chartJobId or siteId; optional instruments (your picks), genre. RETURNS: a job → kit.json + kit/*.wav, to include in host_bundle and load with /engine/arthur/3f9f562c/lib/slices.js setKit. TAKES: 1–3 min on the GPU. THEN: after the person plays, the sound question.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "analysisJobId": {
+          "type": "string",
+          "description": "the analyze_music job (with stems) of the song"
+        },
+        "chart": {
+          "description": "your chart, inline (formats/chart: targets with t, d, p, stem; phrases with t0, t1, stem)"
+        },
+        "chartJobId": {
+          "type": "string",
+          "description": "...or a job whose outputs hold chart.json"
+        },
+        "siteId": {
+          "type": "string",
+          "description": "...or a hosted site with chart.json"
+        },
+        "file": {
+          "type": "string",
+          "description": "the chart's path in that site when it is not chart.json"
+        },
+        "instruments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "your picks from find_instruments per phrase: { \"<stem>@<t0>\": \"<instrument id>\" } — that instrument plays the part, three alternatives still ship"
+        },
+        "genre": {
+          "type": "string",
+          "description": "genre words when the project has no research brief: \"hip hop, lo-fi, warm\""
+        }
+      },
+      "required": [
+        "projectId",
+        "analysisJobId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "music",
+    "plain": "Finds the library instrument closest to each part of your chart, with candidates to pick from.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "listen",
+      "title": "Match the samples",
+      "text": "For the chart you wrote, finds in the sample library the instrument that sounds most like each part on the record, levelled to the stem, four candidates per part. What a press sounds like.",
+      "image": "https://playmcp.io/tour/match_samples.png",
+      "thumb": "https://playmcp.io/tour/match_samples-s.jpg"
+    }
+  },
+  {
+    "name": "write_chart",
+    "description": "A chart model hears the song and writes WHEN the player presses, at up to three levels (GPU job, ~30 s and 200 credits a level): moments that follow the record the way people chart it, each with the stem and note it lands on, in formats/chart. USE WHEN: the song is analysed and the game takes free-form presses (taps, holds, lanes, notes placed on the screen); NOT for a game whose presses are a fixed repeating pattern. NEEDS: projectId, analysisJobId (done, with notes), style — \"lanes\" (two kinds of press, lane 0 | 1) or \"placed\" (taps and holds with x, y in 0–1); optional levels (easy, normal, hard; default all). RETURNS: a job → charts/<level>.json, summary.json (presses, presses per second, share on a note). THEN: wait_job, read_output(jobId, \"summary.json\"), take the levels into the build (guide(\"charts\")), audit_chart({ chartJobId }). The reel-first method builds on the easiest chart: levels: [\"easy\"].",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysisJobId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a finished analyze_music job of this song"
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "lanes",
+            "placed"
+          ],
+          "description": "lanes: two kinds of press (lane 0 | 1); placed: taps and holds with a place on the screen (x, y in 0–1)"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "normal",
+              "hard"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "description": "default: easy, normal and hard"
+        }
+      },
+      "required": [
+        "projectId",
+        "analysisJobId",
+        "style"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "music",
+    "plain": "A chart model writes when the player presses, at easy, normal and hard levels.",
+    "effects": "spends credits",
+    "effectsNote": "about 200 credits per level, per its description.",
+    "websiteTour": null
+  },
+  {
+    "name": "approve_look",
+    "description": "Record the look the PERSON approved: how they said it should look (verbatim), the key frames they saw (paint outputs of the showcase chapter), their approving words, the feel they asked for, and their own assets for the game. The judge sees the feel pictures. USE WHEN: they answered \"Do you approve this look, or would you change something?\" with a yes — never on their behalf; way 3: delegated: true with their sentence, no question asked. NEEDS: projectId, visual, words; optional delegated, concept [{jobId, file}], feel {words, assetIds, links, video {url | assetId, from, to}}, referenceReview {on: false, words} only if they said skip (a shared video turns it on), ownAssets {words, assetIds} — their answer on their own assets. TAKES: instant. THEN: build, their own assets first. Way 1 (together): ONE chapter to the full bar, shown, then approve_episode before any other; ways 2 and 3 run on their own.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "ownAssets": {
+          "type": "object",
+          "properties": {
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "their answer, verbatim — \"no\" included"
+            },
+            "assetIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 40,
+              "description": "the files they uploaded to use in the game (upload_url)"
+            }
+          },
+          "required": [
+            "words"
+          ],
+          "additionalProperties": false,
+          "description": "their answer to \"do you have your own assets you want in this game — 3d models, images, characters, video clips? upload them and i’ll build with them. if not, i’ll use the playmcp library and generate the rest.\""
+        },
+        "referenceReview": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 2,
+              "description": "their words, verbatim"
+            }
+          },
+          "required": [
+            "on",
+            "words"
+          ],
+          "additionalProperties": false,
+          "description": "only when they said skip to the reference review ({ on: false, words }) — or asked for it on a quick version; a shared video turns it on by default"
+        },
+        "visual": {
+          "type": "string",
+          "minLength": 2,
+          "description": "their answer to \"describe how you see this looking — all of it together, or any chapter on its own.\", verbatim"
+        },
+        "words": {
+          "type": "string",
+          "minLength": 2,
+          "description": "what they said when approving, verbatim — way 3: their opening sentence"
+        },
+        "delegated": {
+          "type": "boolean",
+          "description": "way 3 (feeling lucky): the agent chose the look under the person's sentence"
+        },
+        "concept": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "jobId": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId",
+              "file"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 4,
+          "description": "the concept frames they approved (paint/cutout job outputs)"
+        },
+        "feel": {
+          "type": "object",
+          "properties": {
+            "words": {
+              "type": "string",
+              "description": "their answer to \"show me anything that has the feel you want — a youtube link, a video, pictures, a game — on top of what the artist gave us.\", verbatim — a game, a video, a memory, anything"
+            },
+            "assetIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "description": "the pictures they gave (image assets of this project; stills from their clip or link)"
+            },
+            "video": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "a YouTube or other video link they gave"
+                },
+                "assetId": {
+                  "type": "string",
+                  "description": "a video clip they uploaded (upload_url)"
+                },
+                "from": {
+                  "type": "string",
+                  "description": "the part they pointed at: start, e.g. 1:10"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "its end, e.g. 1:40"
+                }
+              },
+              "additionalProperties": false,
+              "description": "THE reference video for the feel — how it moves, the camera, the style"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "description": "the links they gave, for the record (a link is for humans — the judge sees only uploaded stills)"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "projectId",
+        "visual",
+        "words"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Records that you approved the look, in your own words.",
+    "effects": "changes account/project",
+    "effectsNote": "only the person's words count; the AI may not approve for them.",
+    "websiteTour": {
+      "group": "story",
+      "title": "Approve the look",
+      "text": "Records how you see it looking and the key frames you approved, in your own words. The style every picture then follows.",
+      "image": "https://playmcp.io/tour/approve_look.png",
+      "thumb": "https://playmcp.io/tour/approve_look-s.jpg"
+    }
+  },
+  {
+    "name": "cutout",
+    "description": "A still cut-out with alpha in one call: paints ONE subject on flat magenta from your prompt (style prefix first), finds it by segmentation, keys the magenta with a soft edge, returns a tight PNG plus a manifest (size, crop, whether it touches an edge = repaint). USE WHEN: props, scenery, figures that hold a pose. For a character that MOVES use make_clip(purpose: subject) then sprite_cycle. NEEDS: projectId, prompt, subject (a short noun phrase); optional refAssetIds, refJobFiles, aspectRatio, imageSize, quality, keepBottomEdge. RETURNS: a job → cutout.png, manifest.json. TAKES: 30–120 s. THEN: look(jobId); host_bundle include. guide(\"sprite_recipe\") has the craft: one subject, margin, the same character across poses; guide(\"sprites-never-cut\") why a cut-out looks chopped in a scene.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "the subject and pose, whole and centred with margin; the style prefix first"
+        },
+        "subject": {
+          "type": "string",
+          "description": "short noun phrase for the segmenter, e.g. \"woman\", \"street lamp\""
+        },
+        "refAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4
+        },
+        "refJobFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "jobId": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId",
+              "file"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 4
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "1:1",
+            "3:4",
+            "4:3",
+            "9:16",
+            "16:9",
+            "2:3",
+            "3:2"
+          ]
+        },
+        "imageSize": {
+          "type": "string",
+          "enum": [
+            "1K",
+            "2K"
+          ]
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "pro",
+            "fast"
+          ]
+        },
+        "keepBottomEdge": {
+          "type": "boolean",
+          "description": "true for things that enter from the bottom of the frame (hands, a horizon)"
+        }
+      },
+      "required": [
+        "projectId",
+        "prompt",
+        "subject"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Paints one subject and cuts it out with a transparent background.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "look",
+      "title": "Cut out",
+      "text": "One subject painted on flat magenta, found by segmentation, keyed with a soft edge: a tight PNG with alpha, ready to place. For props, scenery and figures that hold a pose.",
+      "image": "https://playmcp.io/tour/cutout.png",
+      "thumb": "https://playmcp.io/tour/cutout-s.jpg"
+    }
+  },
+  {
+    "name": "look",
+    "description": "SEE the pictures a finished job produced (screenshot, paint, cutout, make_clip, sprite_cycle): up to six pictures as images, each with a liveliness score. What arrives is a PREVIEW sized for reading — an opaque picture as a JPEG no longer than 1536 px, a cut-out over a checkerboard with its coverage and holes measured, a sprite cycle as ONE strip of its frames — while the files in the job stay full size and untouched; cut-outs and sprite frames also carry the figure ruler (their height against the project's other figures). USE WHEN: judging a picture before you build on it, or picking the cover. NEEDS: jobId; optional files[] (a single sprite frame full size, or raw.png of a cutout). TAKES: a second or two.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "description": "which outputs; default: every .png, first 6"
+        }
+      },
+      "required": [
+        "jobId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Shows the pictures a finished job made, with a liveliness score.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "look",
+      "title": "Look",
+      "text": "Shows the pictures a job produced as pictures, each scored for how alive it is. How the agent picks a cover, or checks that a paint job came out right.",
+      "image": "https://playmcp.io/tour/look.png",
+      "thumb": "https://playmcp.io/tour/look-s.jpg"
+    }
+  },
+  {
+    "name": "make_clip",
+    "description": "Make a short silent video clip (4, 6 or 8 s, 24 fps, 720p) from a prompt and up to three reference pictures. purpose \"background\": a seamless loop to draw behind the world. purpose \"subject\": ONE character or prop on a locked-off camera moving in place, for sprite_cycle — the filmed performance a moving character should be. With reference pictures the model makes 8 s clips only: pass seconds 8, or drop the references. NEEDS: projectId, prompt (style prefix first), purpose; optional refAssetIds, refJobFiles, seconds, aspect (16:9, 9:16, 1:1), quality (fast default, pro), loop. RETURNS: a job → clip.mp4, poster.jpg, sheet.jpg, clip.json. TAKES: 1–4 min. THEN: look(jobId); sprite_cycle for a subject. Read guide(\"video_recipe\") first: the loop trick, the locked-off camera, motion in place.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "what moves and where; the style prefix first"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "background",
+            "subject"
+          ]
+        },
+        "refAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3
+        },
+        "refJobFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "jobId": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId",
+              "file"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 3,
+          "description": "e.g. a cutout.png of the character"
+        },
+        "seconds": {
+          "type": "integer",
+          "description": "4, 6 or 8; default 4"
+        },
+        "aspect": {
+          "type": "string",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1"
+          ]
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "pro"
+          ],
+          "description": "default fast"
+        },
+        "loop": {
+          "type": "boolean",
+          "description": "start and end on the same frame; default true for a background"
+        }
+      },
+      "required": [
+        "projectId",
+        "prompt",
+        "purpose"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Makes a short silent video clip: a looping background or a moving character.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "video",
+      "title": "Make a clip",
+      "text": "A few seconds of moving picture from a prompt and your reference pictures: a loop to draw behind the world, or one character moving in place. Silent, 720p, ready to host.",
+      "image": "https://playmcp.io/tour/make_clip.png",
+      "thumb": "https://playmcp.io/tour/make_clip-s.jpg"
+    }
+  },
+  {
+    "name": "paint",
+    "description": "Paint pictures from a prompt with up to four reference pictures (assets or earlier outputs): key frames, backgrounds, textures, a subject on flat magenta for keying. Lead the prompt with the style bible's paintPromptPrefix. USE WHEN: the concept frames for the look approval (read guide(\"look-and-feel\") first), and any picture the game draws. NEEDS: projectId, prompt; optional refAssetIds, refJobFiles, aspectRatio, imageSize (1K, 2K), background (none, magenta), count (1–4), quality (pro, fast). RETURNS: a job → image-1.png ... image-N.png and paint.json. TAKES: 20–60 s. THEN: look(jobId).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "refAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "description": "reference pictures to attach (e.g. the same character)"
+        },
+        "refJobFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "jobId": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "jobId",
+              "file"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 4,
+          "description": "earlier outputs to attach as references"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "1:1",
+            "3:4",
+            "4:3",
+            "9:16",
+            "16:9",
+            "2:3",
+            "3:2",
+            "21:9"
+          ]
+        },
+        "imageSize": {
+          "type": "string",
+          "enum": [
+            "1K",
+            "2K"
+          ]
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "none",
+            "magenta"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "pro",
+            "fast"
+          ]
+        }
+      },
+      "required": [
+        "projectId",
+        "prompt"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Paints pictures from a prompt and up to four reference pictures.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "look",
+      "title": "Paint",
+      "text": "Pictures from a prompt and your references, in the style bible's style. Backgrounds, props, characters, key frames — with an optional flat magenta ground for cutting out.",
+      "image": "https://playmcp.io/tour/paint.png",
+      "thumb": "https://playmcp.io/tour/paint-s.jpg"
+    }
+  },
+  {
+    "name": "peel_scene",
+    "description": "Turn ONE painted picture into a layered 2.5D world: a vision model reads the objects, floor contacts and horizon; each object is removed with an image edit and becomes its own cut-out with alpha; what is left is the clean background plate. USE WHEN: the look is a painting and the game needs depth and parallax from it. NEEDS: projectId, assetId or jobId + file; optional objects (hints), quality, silhouette, maxGroups. RETURNS: a job → layers/*.png, plate.png, scene.json (order, floor rows, depth, parallax). TAKES: 3–8 min. THEN: guide(\"parallax_world\") to place the layers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "description": "optional hints: things you expect as their own cards, e.g. [\"the woman on the sofa\",\"the lamp\"]"
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "pro",
+            "fast"
+          ],
+          "description": "image model for the edits; pro (default) keeps the painting steadier"
+        },
+        "silhouette": {
+          "type": "boolean",
+          "description": "also paint white silhouettes as a second matte signal (one more edit per group; off by default, the segmentation mask does that job)"
+        },
+        "maxGroups": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "cap on removal groups, default 8; the farthest objects beyond it stay in the plate"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Splits one painting into layers so it can move with depth (parallax).",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "look",
+      "title": "Peel a scene",
+      "text": "One painted picture becomes a layered 2.5D world: each object is lifted out as its own cut-out, the floor and the horizon are read, and the background is filled in behind. Depth from a single painting.",
+      "image": "https://playmcp.io/tour/peel_scene.png",
+      "thumb": "https://playmcp.io/tour/peel_scene-s.jpg"
+    }
+  },
+  {
+    "name": "segment",
+    "description": "Find things in a picture by short noun phrases and get a mask per phrase (PNG) with boxes. USE WHEN: you need a mask of part of a picture (cutout already does this for a painted subject). NEEDS: projectId, assetId or jobId + file, phrases (1–12). RETURNS: a job. TAKES: 10–90 s.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "phrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "projectId",
+        "phrases"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Finds named things in a picture and returns a mask for each.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "look",
+      "title": "Segment",
+      "text": "Finds things in a picture by short phrases — \"the woman\", \"red car\" — and returns a mask and a box for each.",
+      "image": "https://playmcp.io/tour/segment.png",
+      "thumb": "https://playmcp.io/tour/segment-s.jpg"
+    }
+  },
+  {
+    "name": "sprite_cycle",
+    "description": "Cut an animated sprite out of a video: the subject is tracked through the frames of a clip (a make_clip subject output: jobId + file clip.mp4, or an uploaded video), the motion cycle is detected, every frame of one cycle (up to 48) is matted with alpha and cut with ONE shared crop box, so it plays at the clip's own 24 fps without shaking. USE WHEN: a character, creature or vehicle moves on its own. NEEDS: projectId, jobId + file or assetId, subject (short noun phrase); optional t0 / t1 (a window of at most 4 s), frames (fewer, on purpose), style (drawn, photo), maxHeight (default: the median height of the project's cut-outs, 512–768, so the sprite is as sharp as the figures beside it; 512 with no cut-outs). RETURNS: a job → sprites.png (the sheet), frames/f-NN.png, manifest.json (fps, period, loop, columns, rows, box); wait_job and look add the figure ruler (this height against the project's other figures). TAKES: 1–3 min. THEN: look(jobId) — ONE strip of the cycle's frames; check loop and the edge in the manifest before you build on it; note which way the first frame faces and flip the sprite against its travel direction in the game; one period is one stride — move the sprite one stride length per period so a run does not slide.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string",
+          "description": "a short noun phrase for the tracker: \"the fox\", \"red bird\""
+        },
+        "t0": {
+          "type": "number"
+        },
+        "t1": {
+          "type": "number"
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 48,
+          "description": "default: every frame of one cycle (up to 48) when a cycle is found — the sprite then plays at the clip's own 24 fps, which is where the smoothness comes from; an even spread of up to 24 otherwise. Ask for fewer only to save texture or for a flip-book look"
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "drawn",
+            "photo"
+          ]
+        },
+        "maxHeight": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 1024,
+          "description": "default: the median height of this project's cut-outs (512–768), or 512 when there are none"
+        }
+      },
+      "required": [
+        "projectId",
+        "subject"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Cuts an animated character out of a video clip as a looping sprite sheet.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "video",
+      "title": "A sprite from video",
+      "text": "Cuts an animated sprite out of a clip: the subject is tracked through the frames, its motion cycle is found, and every frame becomes a cut-out on a sheet. A character that really moves.",
+      "image": "https://playmcp.io/tour/sprite_cycle.png",
+      "thumb": "https://playmcp.io/tour/sprite_cycle-s.jpg"
+    }
+  },
+  {
+    "name": "style_bible",
+    "description": "Distill the person's reference pictures into one style bible: palette, medium, lighting, linework, do and don't, and a paintPromptPrefix that leads every paint prompt. USE WHEN: before the first paint, once the references are uploaded. NEEDS: projectId, assetIds (1–8 images); optional hint. TAKES: about 15 s.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "assetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "hint": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "assetIds"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "art",
+    "plain": "Turns your reference pictures into one style guide (palette, light, do and don't) for every painting.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "look",
+      "title": "The style bible",
+      "text": "Your reference pictures distilled into one style — palette, medium, lighting, linework, do and don't — and the prefix that leads every painting prompt so the pictures agree with each other.",
+      "image": "https://playmcp.io/tour/style_bible.png",
+      "thumb": "https://playmcp.io/tour/style_bible-s.jpg"
+    }
+  },
+  {
+    "name": "find_models",
+    "description": "Find ready-made 3D models matching a picture (a cut-out works best) and a caption in a library of hundreds of thousands — commercially usable licences and game-sized meshes only; each hit is processed to a game-ready GLB unless process: false. USE WHEN: a chapter's space is a world the camera moves through — a road, a corridor, a sky, a city — and an existing model will do; cut-outs and filmed sprites stand in it as billboards (guide(\"3d_world\")). NEEDS: projectId, assetId or jobId + file (one object per call: cutout it first), name; optional caption, top (1–8), process, tris, maxTexture. RETURNS: a job → models.json (top[]: uid, license, height, glb per hit) + models/<uid>.glb, to include in host_bundle. TAKES: 1–10 min (a cold index loads once a day). THEN: make_mesh when no hit will do.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "what the thing is, e.g. \"vintage radio\""
+        },
+        "caption": {
+          "type": "string",
+          "description": "a fuller description for the text side of the match"
+        },
+        "top": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "process": {
+          "type": "boolean",
+          "description": "default true"
+        },
+        "tris": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 200000,
+          "description": "triangle budget per model, default 12000"
+        },
+        "maxTexture": {
+          "type": "integer",
+          "description": "default 1024"
+        }
+      },
+      "required": [
+        "projectId",
+        "name"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "3d",
+    "plain": "Finds ready-made 3D models that match a picture and a caption, made game-ready.",
+    "effects": "spends credits",
+    "effectsNote": "run one at a time: parallel calls fail (guide new_game).",
+    "websiteTour": {
+      "group": "3d",
+      "title": "Find 3D models",
+      "text": "Searches a library of hundreds of thousands of ready-made 3D models with a picture and a caption. Commercially usable, game-sized, each one made game-ready on the way out.",
+      "image": "https://playmcp.io/tour/find_models.png",
+      "thumb": "https://playmcp.io/tour/find_models-s.jpg"
+    }
+  },
+  {
+    "name": "make_mesh",
+    "description": "Turn one to three pictures (clean cut-outs, one object each) into textured 3D meshes on a GPU. USE WHEN: the game needs a specific object in 3D that find_models does not have. NEEDS: projectId, sources[] (assetId or jobId + file, up to 3); optional textured (default true; false skips the paint pass). RETURNS: a job → GLBs. TAKES: 5–10 min per object plus a cold start. THEN: process_model if it is heavy; guide(\"3d_world\") to build the chapter on the contract, guide(\"scene_layout\") for the eye and the light.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assetId": {
+                "type": "string"
+              },
+              "jobId": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "textured": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "projectId",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "3d",
+    "plain": "Turns one to three cut-out pictures into textured 3D models.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "3d",
+      "title": "Make a mesh",
+      "text": "Turns one to three cut-outs into textured 3D meshes on a GPU. Slow — minutes per object — for the thing that needs volume or a changing viewpoint.",
+      "image": "https://playmcp.io/tour/make_mesh.png",
+      "thumb": "https://playmcp.io/tour/make_mesh-s.jpg"
+    }
+  },
+  {
+    "name": "process_model",
+    "description": "Make a GLB game-ready: drop animations and skins, metal-rough materials, weld, simplify to a triangle budget, textures capped, meshopt compression; returns tris before and after, bounds and height. USE WHEN: a make_mesh output, an upload or a raw find_models hit is too heavy or wrong for the engine. NEEDS: projectId, sources[] (assetId or jobId + file, up to 12); optional tris, maxTexture, keepMaps. RETURNS: a job. TAKES: seconds per model.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assetId": {
+                "type": "string"
+              },
+              "jobId": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "tris": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 500000,
+          "description": "default 12000"
+        },
+        "maxTexture": {
+          "type": "integer",
+          "description": "default 1024"
+        },
+        "keepMaps": {
+          "type": "boolean",
+          "description": "keep normal/metal-rough/occlusion/emissive maps (default false: a toon or unlit look reads only the base colour)"
+        }
+      },
+      "required": [
+        "projectId",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "3d",
+    "plain": "Slims a 3D model down so it runs well in the game.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "3d",
+      "title": "Game-ready a model",
+      "text": "Makes a GLB fit for a game: animations and skins dropped, materials converted, geometry simplified to a triangle budget, textures capped, everything compressed.",
+      "image": "https://playmcp.io/tour/process_model.png",
+      "thumb": "https://playmcp.io/tour/process_model-s.jpg"
+    }
+  },
+  {
+    "name": "approve_storyboard",
+    "description": "Record that the PERSON approved the storyboard, in their own words. USE WHEN: they answered \"Do you approve this story, or would you change something?\" with a yes — never on their behalf; a request for changes is not an approval (set_storyboard again, ask again). Way 3 (feeling lucky): delegated: true with their opening sentence as the words — the agent chose under it, and the judge is told. NEEDS: projectId, words verbatim; optional delegated. TAKES: instant. THEN: the look.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "words": {
+          "type": "string",
+          "minLength": 2,
+          "description": "what they said, verbatim — way 3: their opening sentence"
+        },
+        "delegated": {
+          "type": "boolean",
+          "description": "way 3 (feeling lucky): the person delegated the build from a sentence; the agent chose the story under it"
+        }
+      },
+      "required": [
+        "projectId",
+        "words"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "story",
+    "plain": "Records that you approved the storyboard, in your own words.",
+    "effects": "changes account/project",
+    "effectsNote": "only the person's words count; the AI may not approve for them.",
+    "websiteTour": {
+      "group": "story",
+      "title": "Approve the story",
+      "text": "Records that you said yes to the storyboard, in your own words. Nothing is built until this is on file.",
+      "image": "https://playmcp.io/tour/approve_storyboard.png",
+      "thumb": "https://playmcp.io/tour/approve_storyboard-s.jpg"
+    }
+  },
+  {
+    "name": "get_storyboard",
+    "description": "The project's storyboard as stored, draft or approved, with the person's words and the look approval. USE WHEN: resuming a project, or before the judge. NEEDS: projectId. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "story",
+    "plain": "Shows the stored storyboard, draft or approved, with your words.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "story",
+      "title": "The storyboard, as stored",
+      "text": "The chapters as they stand — draft or approved — with your words on them and the look you approved.",
+      "image": "https://playmcp.io/tour/get_storyboard.png",
+      "thumb": "https://playmcp.io/tour/get_storyboard-s.jpg"
+    }
+  },
+  {
+    "name": "research_artist",
+    "description": "A cited research brief from a web search: the artist's identity, sound, visual identity, themes, and \"The song\" — the lyrics read online and their arc told in the model's own words — then fan culture and game hooks. Never a lyric line. USE WHEN: while the person answers the opening question (or at once, when they said it all up front), and before the look when you need the artist's visual identity. NEEDS: artist; optional track, focus, projectId (saves it on the project). TAKES: about 20 s.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "artist": {
+          "type": "string"
+        },
+        "track": {
+          "type": "string"
+        },
+        "focus": {
+          "type": "string",
+          "description": "what the designer cares about"
+        },
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "artist"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "story",
+    "plain": "A cited research brief on the artist and the song, for the game's ideas and look.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "story",
+      "title": "Research the artist",
+      "text": "A cited brief on the artist and the track — who they are, how they sound, how they look — and the song itself: the lyrics read online and their arc told in plain words, before anything is built.",
+      "image": "https://playmcp.io/tour/research_artist.png",
+      "thumb": "https://playmcp.io/tour/research_artist-s.jpg"
+    }
+  },
+  {
+    "name": "set_brief",
+    "description": "Save the game brief and the twelve design answers from guide(\"game-design\"): composition, verb, spectacle, speed, teach, ramp, drop, miss, hit, rest, fail, platform — one or two sentences each — and buildMode: fast ONLY when the person asked for a quick version in their own words (ONE episode in the real style, light assets, 10–15 min, no judge, then the upgrades pitched); otherwise leave it out — every build is max. There is no build question. The judge reads them; publishing does not check them. USE WHEN: after approve_look, before the first host_bundle. NEEDS: projectId, brief; optional design, buildMode (fast | max). TAKES: instant. The reel-first method (guide(\"new_game\")) asks for buildMode \"fast\" right after create_project, and \"max\" only during its autopilot rounds.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "brief": {
+          "type": "string"
+        },
+        "design": {
+          "type": "object",
+          "properties": {
+            "composition": {
+              "type": "string",
+              "description": "how the composition drives the game, section by section: what enters, what climbs, what thins, what the game does at each of those moments"
+            },
+            "verb": {
+              "type": "string",
+              "description": "the one thing the player does, and its range (what a longer/later press does)"
+            },
+            "spectacle": {
+              "type": "string",
+              "description": "what visibly changes at each section (palette, camera, speed, what is on screen), what a hit looks like, and what stays calm in between — effects emphasize moments read off the transcription; they never hide a target"
+            },
+            "speed": {
+              "type": "string",
+              "description": "the base speed (brisk), what accelerates with the music and by how much, where it eases"
+            },
+            "teach": {
+              "type": "string",
+              "description": "how the first eight bars teach the verb without words — shown once, slowly, the thing the player acts on clear against the world, the first success unmissable"
+            },
+            "ramp": {
+              "type": "string",
+              "description": "how complexity rises section by section, and where it dips"
+            },
+            "drop": {
+              "type": "string",
+              "description": "what changes at the drop (the peak) so it feels different from the verse"
+            },
+            "miss": {
+              "type": "string",
+              "description": "what a miss looks and sounds like — legible within 100 ms, where it happened"
+            },
+            "hit": {
+              "type": "string",
+              "description": "what a hit sounds like (the song's own note) and looks like"
+            },
+            "rest": {
+              "type": "string",
+              "description": "where the player breathes"
+            },
+            "fail": {
+              "type": "string",
+              "description": "what failure does, and how it respects the song"
+            },
+            "platform": {
+              "type": "string",
+              "description": "how the game plays on a desktop and on a phone (every game is both), and how the layout survives both orientations"
+            }
+          },
+          "additionalProperties": false
+        },
+        "buildMode": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "max"
+          ],
+          "description": "fast ONLY when the person asked for a quick version in their own words (one episode in the real style, light assets, 10–15 min, no judge); otherwise leave it out: every build is max. There is no build question."
+        }
+      },
+      "required": [
+        "projectId",
+        "brief"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "story",
+    "plain": "Saves the game brief, the twelve design answers and the build mode (fast or max).",
+    "effects": "changes account/project",
+    "websiteTour": {
+      "group": "story",
+      "title": "The brief",
+      "text": "The game brief after the interview, with the twelve design answers: the composition, the verb, the spectacle, how it teaches, how it ramps, what a miss and a hit feel like, where it rests, how it fails.",
+      "image": "https://playmcp.io/tour/set_brief.png",
+      "thumb": "https://playmcp.io/tour/set_brief-s.jpg"
+    }
+  },
+  {
+    "name": "set_storyboard",
+    "description": "Propose or revise the storyboard: one idea for the whole song and chapters on its parts, each a metaphor that is a game on its own, each changing what the press means and its kind of picture — different by default, the same on purpose. USE WHEN: the analysis is done and the way is chosen. NEEDS: projectId, theme, chapters[] on the real sections: title, t0, t1, metaphor, goal (new each chapter; a repeat is refused), whatYouDo, hit, miss, story; userWords.imagined and .meaning verbatim; mode (together | known | lucky); optional promise and per chapter music, surprise, carry, space (the picture and the camera), action (walking, flying, diving...), sources (the video, the technique), drawn (the parts not played, and what draws them). Way 2: transcribe their concept. RETURNS: the board, variety notes (advice, silent on way 2), the question to ask. TAKES: instant. THEN: approve_storyboard.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string",
+          "description": "the one idea of the whole game: what the song means and how the chapters carry it, two or more sentences"
+        },
+        "promise": {
+          "type": "string",
+          "description": "the physical fantasy the person asked for, in observable terms a playable can demonstrate — to fly is travel, depth, momentum and near misses on screen; to dance is a body performing (optional)"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "together",
+            "known",
+            "lucky"
+          ],
+          "description": "the way the person chose: together (guided) · known (their own concept, transcribed) · lucky (a sentence or two; the agent chooses, approvals recorded delegated)"
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "two to five words the player could read as a chapter name"
+              },
+              "t0": {
+                "type": "number",
+                "description": "song second the chapter starts (a section boundary from the analysis)"
+              },
+              "t1": {
+                "type": "number",
+                "description": "song second the chapter ends (the next chapter starts here)"
+              },
+              "metaphor": {
+                "type": "string",
+                "description": "what this chapter IS — the image the player is inside, and what it stands for in the song (one or two sentences)"
+              },
+              "goal": {
+                "type": "string",
+                "description": "what the player is trying to ACHIEVE in this chapter, in one sentence (\"keep the one line lit through the flood\") — the what, not the how; different from the last chapter's"
+              },
+              "whatYouDo": {
+                "type": "string",
+                "description": "what the one press does here, naming the thing IN THE SCENE the player acts on (\"tap when the spark reaches the wire\") — a thing of the world doing what that world would do; a lane or a ring only when it is the scene (a road the car really drives on), never a layer laid over a picture"
+              },
+              "hit": {
+                "type": "string",
+                "description": "what a hit changes in the world, how it looks and sounds, and what of it stays on screen afterwards"
+              },
+              "miss": {
+                "type": "string",
+                "description": "what a miss looks and sounds like — legible within 100 ms, where it happened"
+              },
+              "story": {
+                "type": "string",
+                "description": "how this chapter advances the whole — what changed since the last one, what it sets up"
+              },
+              "sectionIdx": {
+                "type": "integer",
+                "description": "the analysis section this chapter starts on (optional)"
+              },
+              "music": {
+                "type": "string",
+                "description": "what changes in the music at t0 that earns this chapter — an instrument entering or leaving, a rest, a lyric turn, the drop (optional)"
+              },
+              "surprise": {
+                "type": "string",
+                "description": "the one moment that breaks this chapter's own pattern — a song second and what happens; the song's own surprises get the biggest ones, a quiet passage may deliberately do less (optional)"
+              },
+              "carry": {
+                "type": "string",
+                "description": "what the player's work here leaves on screen for the next chapter — the caught things, the built thing, the scar (optional)"
+              },
+              "space": {
+                "type": "string",
+                "description": "the kind of picture the player is inside and where the camera is — a flat page, a painting peeled into depth, a 3D world the camera moves through, type on black, a shader field; side-on, first person, flying forward, orbiting, a cut-in. Different from the last chapter's by default; the same only on purpose, with the reason in story (optional)"
+              },
+              "action": {
+                "type": "string",
+                "description": "the dynamic action the press MEANS here as a movement, one or two words — walking, running, flying, jumping, diving, riding, driving, falling, climbing, swimming, catching, cutting... — a new one each chapter by default (optional)"
+              },
+              "sources": {
+                "type": "string",
+                "description": "what the chapter is made from: the supplied material it uses (the video's stills or footage, a reference picture, a lyric) and the technique (a filmed sprite, cut-outs, a peeled painting, 3D models, a clip, code). A video present feeds at least one chapter (optional)"
+              },
+              "drawn": {
+                "type": "string",
+                "description": "the parts of notes.json the player does NOT play here and what each one DRAWS instead — the bass as the ground's swell, an arpeggio as lights, a pad as the sky, the voice as type — or \"deliberately silent\" for a part left invisible on purpose (optional)"
+              }
+            },
+            "required": [
+              "title",
+              "t0",
+              "t1",
+              "metaphor",
+              "goal",
+              "whatYouDo",
+              "hit",
+              "miss",
+              "story"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 12
+        },
+        "userWords": {
+          "type": "object",
+          "properties": {
+            "imagined": {
+              "type": "string",
+              "minLength": 1,
+              "description": "their concept, or their answer to \"when you listen to it, what do you see? what images come to mind?\", verbatim"
+            },
+            "meaning": {
+              "type": "string",
+              "description": "what the song is about to them — their answer to the opening question, or what they said up front, verbatim"
+            },
+            "visual": {
+              "type": "string",
+              "description": "anything they already said about the look, verbatim"
+            }
+          },
+          "required": [
+            "imagined"
+          ],
+          "additionalProperties": false
+        },
+        "analysisJobId": {
+          "type": "string",
+          "description": "the analysis to check the chapters against (default: the project's)"
+        }
+      },
+      "required": [
+        "projectId",
+        "theme",
+        "chapters",
+        "userWords"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "story",
+    "plain": "Proposes or revises the storyboard: the game's idea and its chapters.",
+    "effects": "changes account/project",
+    "websiteTour": {
+      "group": "story",
+      "title": "The storyboard",
+      "text": "The game as chapters: one idea for the whole song, each chapter a metaphor that is a game on its own, on the song's own parts. You approve it before a single asset is made.",
+      "image": "https://playmcp.io/tour/set_storyboard.png",
+      "thumb": "https://playmcp.io/tour/set_storyboard-s.jpg"
+    }
+  },
+  {
+    "name": "host_bundle",
+    "description": "Publish a static HTML5 build at a public URL: text files (html, js, css, json) travel in the call; binary assets are copied server-side from job outputs or uploaded assets with include — a big module too: upload it once as a text asset and include it by assetId. Re-publish over the same siteId to update it (a new revision): files you do not send again persist, so send only what changed; non-HTML files are cached for an hour, so version your script URLs. USE WHEN: the build is ready to run — in MAX, the first episode at full quality. NEEDS: projectId, files[] {path, text}; optional siteId, entry, include[] {jobId, file | assetId, as}. RETURNS: siteId, rev, url, playUrl (the person plays there; sessions are logged). TAKES: seconds. THEN: watch. A song.json in the build (guide(\"song\")) is completed and checked here: the reply's `song` says whether the game can be played with another song, and what stops it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "siteId": {
+          "type": "string"
+        },
+        "entry": {
+          "type": "string",
+          "description": "default index.html"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 60
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "jobId": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "assetId": {
+                "type": "string"
+              },
+              "as": {
+                "type": "string",
+                "description": "path inside the site, e.g. assets/girl.png"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "build",
+    "plain": "Puts a build online at its own link so it can be played, recorded and checked.",
+    "effects": "spends credits",
+    "effectsNote": "about 2 credits (guide new_game). The link is public but not listed in the feed.",
+    "websiteTour": {
+      "group": "ship",
+      "title": "Host the build",
+      "text": "Puts the game at a public address. The code travels in the call, the pictures and sounds are copied in from earlier jobs; the same address updates in place.",
+      "image": "https://playmcp.io/tour/host_bundle.png",
+      "thumb": "https://playmcp.io/tour/host_bundle-s.jpg"
+    }
+  },
+  {
+    "name": "record_reel",
+    "description": "THE REEL-FIRST METHOD (guide(\"new_game\")): record ONE window of your hosted build — the reel, about 25 s (10–60) — on the server's GPU, at real speed with the song, played by the game's bot, in 9:16, by the same recorder that cuts a published game's short. The window snaps to downbeats. NEEDS: projectId, siteId (from host_bundle), t0 and t1 (seconds of the song). RETURNS: a job: wait_job until done, then record_reel({ projectId, jobId }) for the reel's link (an mp4 kept on the project) to send the person. Record again after every host_bundle. TAKES: about the window plus 1–2 min. No credits.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "from host_bundle"
+        },
+        "t0": {
+          "type": "number",
+          "minimum": 0,
+          "description": "the window's start, seconds of the song"
+        },
+        "t1": {
+          "type": "number",
+          "minimum": 0,
+          "description": "its end"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ],
+          "description": "default portrait (9:16)"
+        },
+        "jobId": {
+          "type": "string",
+          "description": "a record_reel job: its reel's link once done"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "build",
+    "plain": "Records about 25 seconds of the hosted game, played by its bot, as a 9:16 reel video.",
+    "effects": "changes account/project",
+    "effectsNote": "no credits, per its description; the reel is kept on the project and its link can be shared.",
+    "websiteTour": null
+  },
+  {
+    "name": "screenshot",
+    "description": "Look at any page: Chromium on a real GPU loads the URL (autoplay allowed, audio muted), takes timed screenshots, optionally clicking or pressing keys between them, and records every console message, page error and failed request. USE WHEN: debugging a build, or choosing a cover (the hosted build at ?bot=1&mute=1&auto=1&clean=1 with frames at 15, 30, 45, 60 s). NEEDS: url; optional width, height, shots[] {afterMs, click, key, name}, projectId. RETURNS: a job → shot-N.png, console.json. TAKES: 10–60 s. THEN: look(jobId); read console.json first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "fullPage": {
+          "type": "boolean"
+        },
+        "deviceScale": {
+          "type": "number"
+        },
+        "fresh": {
+          "type": "boolean",
+          "description": "lab: take the scene again even if this revision was already taken"
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "afterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000
+              },
+              "click": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "key": {
+                "type": "string",
+                "description": "a puppeteer key name, e.g. Space, Enter, ArrowLeft"
+              },
+              "name": {
+                "type": "string"
+              },
+              "settleMs": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 12
+        },
+        "projectId": {
+          "type": "string",
+          "description": "file the shots under a project (default: your most recent project)"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "build",
+    "plain": "Opens any page in a real browser and takes timed screenshots plus the console log.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "ship",
+      "title": "Screenshot",
+      "text": "A headless browser loads a page and takes timed screenshots, clicking or pressing keys between them, and records every error. An agent without eyes sees its game.",
+      "image": "https://playmcp.io/tour/screenshot.png",
+      "thumb": "https://playmcp.io/tour/screenshot-s.jpg"
+    }
+  },
+  {
+    "name": "approve_episode",
+    "description": "Record that the PERSON approved the first finished chapter of a together build (way 1), in their own words. USE WHEN: they saw its clip and the play link and answered \"This is the first finished chapter — the bar for the rest of the game. Build all of it like this, or change something first?\" with a go — never on their behalf; a request for changes is not an approval (change it, watch it again, show it again). Until it is recorded, a together build cannot watch, judge or publish any other chapter. NEEDS: projectId, siteId, chapter (1-based, the one they saw — a finished watch of it must exist), words verbatim. TAKES: instant. THEN: every other chapter, to that bar.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the first chapter, 1-based — the one they saw"
+        },
+        "words": {
+          "type": "string",
+          "minLength": 2,
+          "description": "what they said, verbatim"
+        }
+      },
+      "required": [
+        "projectId",
+        "siteId",
+        "chapter",
+        "words"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Records that you approved the first finished chapter as the bar for the rest.",
+    "effects": "changes account/project",
+    "effectsNote": "only the person's words count; the AI may not approve for them.",
+    "websiteTour": null
+  },
+  {
+    "name": "blind_review",
+    "description": "Record an INDEPENDENT review of a watch by a fresh sub-agent of yours: give it only the footage (the strips, the clips) and guide(\"judge\") — no storyboard, no build history, no explanation of what you meant. Optional: every watch already ends with a blind review the platform runs (watch_report shows it). A review you write yourself (by: self) is recorded as builder review only and never counts as blind. USE WHEN: your client can run a sub-agent and you want a second independent opinion. NEEDS: projectId, siteId, by (sub-agent | self), answers {notBoring, patternBreaks, story, flow, readable (optional), hypnotic, pleasant, slop, musical} with seconds or frames, leaves [{t, why}], verdict (fix-first | ready), fixes[]; optional watchJobId, model, reference [{chapter, feelsLike, drifts, changes}] — only when the reference review is on (they shared a video): your reviewer's comparison with it (the feel, never the content). RETURNS: reviewId and what comes next. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "watchJobId": {
+          "type": "string",
+          "description": "the watch reviewed (default: the newest finished watch of the site)"
+        },
+        "by": {
+          "type": "string",
+          "enum": [
+            "sub-agent",
+            "self"
+          ],
+          "description": "sub-agent: a FRESH reviewer given only the footage (the strips, the clips) and guide(\"judge\") — no storyboard, no build history, no explanation of what you meant; self: you — recorded as BUILDER REVIEW ONLY, never counted as blind"
+        },
+        "model": {
+          "type": "string",
+          "description": "the model that answered, when a sub-agent did"
+        },
+        "answers": {
+          "type": "object",
+          "properties": {
+            "notBoring": {
+              "type": "string",
+              "minLength": 20,
+              "description": "where would a viewer tap away — the seconds; which chapter is one picture with targets sliding over it; does the protagonist change; is the drop visibly the peak"
+            },
+            "patternBreaks": {
+              "type": "string",
+              "minLength": 20,
+              "description": "does each chapter break its own pattern — where, in seconds"
+            },
+            "story": {
+              "type": "string",
+              "minLength": 20,
+              "description": "the story retold from the footage alone — which beat is missing"
+            },
+            "flow": {
+              "type": "string",
+              "minLength": 20,
+              "description": "does the chapter carry you from one moment to the next with the music; does the world answer a hit, and a miss"
+            },
+            "readable": {
+              "type": "string",
+              "minLength": 20,
+              "description": "playable by anyone, per chapter: the goal a stranger would read; what the player acts on and when, seen coming about a second ahead through the things of the world — or hard to see, or carried by a helper running beside the picture; what a hit and a miss visibly did. A suggestion, never a reason for fix-first"
+            },
+            "hypnotic": {
+              "type": "string",
+              "minLength": 20,
+              "description": "does the picture move with the music — pulse, camera, colour"
+            },
+            "pleasant": {
+              "type": "string",
+              "minLength": 20,
+              "description": "per chapter, naming the frame or the seconds: ONE coherent good-looking place — things grounded, one light, one perspective, each thing where its action happens, a composition that uses the frame — or a collage of props over a backdrop, a tiny figure lost in a wide frame"
+            },
+            "slop": {
+              "type": "string",
+              "minLength": 20,
+              "description": "per chapter, with the seconds: malformed figures or assets, things that morph, melt, pop or duplicate, motion that makes no physical sense, scenery moving the wrong way for the travel — or \"none\""
+            },
+            "musical": {
+              "type": "string",
+              "minLength": 20,
+              "description": "per chapter: does the picture move with the music, and does each hit land with its sound"
+            }
+          },
+          "required": [
+            "notBoring",
+            "patternBreaks",
+            "story",
+            "flow",
+            "hypnotic",
+            "pleasant",
+            "slop",
+            "musical"
+          ],
+          "additionalProperties": false
+        },
+        "leaves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "type": "number",
+                "description": "song second"
+              },
+              "why": {
+                "type": "string",
+                "minLength": 4
+              }
+            },
+            "required": [
+              "t",
+              "why"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "description": "the moments a viewer would leave — [] if none"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "fix-first",
+            "ready"
+          ],
+          "description": "fix-first: change things before the judge; ready: you would watch it again"
+        },
+        "reference": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "chapter": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "feelsLike": {
+                "type": "string",
+                "minLength": 4,
+                "description": "where it already feels like the reference"
+              },
+              "drifts": {
+                "type": "string",
+                "minLength": 4,
+                "description": "where it drifts from it"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 4
+                },
+                "minItems": 1,
+                "maxItems": 3,
+                "description": "one to three concrete changes toward it"
+              }
+            },
+            "required": [
+              "chapter",
+              "feelsLike",
+              "drifts",
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 40,
+          "description": "ONLY when the person asked for the reference review: your reviewer's comparison of each chapter with their video — the feel, never the content; directions, never a score"
+        },
+        "fixes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 8
+          },
+          "maxItems": 12,
+          "description": "what to change before the judge, worst first — [] when ready"
+        }
+      },
+      "required": [
+        "projectId",
+        "siteId",
+        "by",
+        "answers",
+        "leaves",
+        "verdict",
+        "fixes"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Records a second independent review of a watch, written by a fresh reviewer.",
+    "effects": "changes account/project",
+    "websiteTour": null
+  },
+  {
+    "name": "judge",
+    "description": "The review in words: a vision model reads this revision's review windows (each chapter's hardest seconds), the observer's notes, the storyboard, the person's words and the brief; worst first — blocking (only UI, the person’s words contradicted, a challenge rule, a chapter broken), improve, what works. chapter: n reviews one. MAX: required; the first episode is judged before other chapters are watched; a review proves a fix. USE WHEN: the blind review says ready; needs a finished watch of it. NEEDS: projectId, siteId; optional chapter, chapters; decisions [{where, personWords}]: what the person said to a blocking item, when they say it (their recorded words about the finding; a yes to the game is not) — kept for good; dryRun: true = the cost only; idempotencyKey = a repeat call returns the same job, charged once — on code: unavailable call again with the same key. RETURNS: a job. TAKES: 1–4 min. THEN: wait_job, judge_verdict; fix each blocking item, or show the person the finding and frame — only they decline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "siteId": {
+          "type": "string",
+          "description": "from host_bundle"
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "review only this chapter (1-based) — its window must be in the newest watch of this revision"
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxItems": 24,
+          "description": "review only these chapters (1-based)"
+        },
+        "orientations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          },
+          "minItems": 1,
+          "description": "default: both"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the finding's where, as the last verdict printed it"
+              },
+              "personWords": {
+                "type": "string",
+                "minLength": 2,
+                "description": "what the person said about it, verbatim — it must match their recorded words (playtest_words, the chat, their story and look words) and answer the finding (keep it / name it); a yes to the game is not an answer"
+              },
+              "why": {
+                "type": "string",
+                "description": "one line, in your words"
+              }
+            },
+            "required": [
+              "where",
+              "personWords"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 12,
+          "description": "WHAT THE PERSON DECIDED about blocking items of earlier reviews, as soon as they said it: kept on the site from this review on, never raised as blocking again"
+        },
+        "uiWords": {
+          "type": "string",
+          "minLength": 2,
+          "description": "the PERSON's own words, verbatim, asking for something drawn on screen — an instruction (\"tap the guys, not the monsters\"), a TAP or HOLD cue, a score, a label. Kept on the project: this review and every later one, the check and the publish allow what they asked for, without asking again"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        }
+      },
+      "required": [
+        "projectId",
+        "siteId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "A vision model reviews the build in words, worst problems first.",
+    "effects": "spends credits",
+    "effectsNote": "a past session measured 100 credits per chapter (project memory).",
+    "websiteTour": {
+      "group": "loop",
+      "title": "The judge",
+      "text": "An independent review: a headless browser plays the build for real, photographs every chapter, and a vision model writes the critique — worst first, what to improve, what works, where a viewer leaves. Advice, never a gate.",
+      "image": "https://playmcp.io/tour/judge.png",
+      "thumb": "https://playmcp.io/tour/judge-s.jpg"
+    }
+  },
+  {
+    "name": "judge_verdict",
+    "description": "The latest review of a site: the critique (blocking with what it rests on, improve, what works, the story as told; simulated viewers' stops are guesses), the review windows it read, the format checks, and the frames it looked at as pictures. Says when it is STALE. USE WHEN: the judge job is done. NEEDS: siteId; optional jobId. TAKES: instant. THEN: fix the blocking items, re-host, watch and judge the chapter again; publish_game needs judgeAnswers for items still listed. On MAX only a new review proves a fix.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "siteId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string",
+          "description": "a specific judge job (default: the newest finished one)"
+        },
+        "frames": {
+          "type": "boolean",
+          "description": "include the chapter frames as images (default true)"
+        }
+      },
+      "required": [
+        "siteId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Shows the latest judge review with its frames.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "loop",
+      "title": "The verdict",
+      "text": "The latest review of a build in full: whether anything would hold it back, the format checks, the critique, and the chapter frames it looked at.",
+      "image": "https://playmcp.io/tour/judge_verdict.png",
+      "thumb": "https://playmcp.io/tour/judge_verdict-s.jpg"
+    }
+  },
+  {
+    "name": "playtest_words",
+    "description": "Record what the PERSON said after playing, verbatim: did they enjoy it, was it clear, the visuals, where they stopped and why. It goes to the judge with the play sessions. USE WHEN: they answered the playtest questions — never write it for them. NEEDS: projectId, siteId, words. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "words": {
+          "type": "string",
+          "minLength": 2,
+          "description": "what they said, verbatim"
+        },
+        "siteId": {
+          "type": "string",
+          "description": "the build they played (for the revision)"
+        }
+      },
+      "required": [
+        "projectId",
+        "words"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Records what you said after playing, word for word, for the judge.",
+    "effects": "changes account/project",
+    "websiteTour": {
+      "group": "loop",
+      "title": "Playtest words",
+      "text": "What you said after playing the first version, kept with the project. The build is shaped from here.",
+      "image": "https://playmcp.io/tour/playtest_words.png",
+      "thumb": "https://playmcp.io/tour/playtest_words-s.jpg"
+    }
+  },
+  {
+    "name": "review_notes",
+    "description": "The creator's review notes on one of the person's games: a frozen frame at a song second, a rectangle, and what is wrong, as pictures. USE WHEN: home lists open notes for a game. NEEDS: gameId; optional resolve[] / reopen[] note ids, all. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string"
+        },
+        "all": {
+          "type": "boolean",
+          "description": "include resolved notes"
+        },
+        "resolve": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "note ids you have fixed"
+        },
+        "reopen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "gameId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Shows the review notes left on a game's frames, and marks them fixed or reopened.",
+    "effects": "changes account/project",
+    "effectsNote": "read-only unless resolve or reopen note ids are passed.",
+    "websiteTour": {
+      "group": "loop",
+      "title": "Review notes",
+      "text": "Notes made on a frozen frame of the game — a rectangle drawn on the screen and a line about what is wrong there — each with its song second and a crop of the picture.",
+      "image": "https://playmcp.io/tour/review_notes.png",
+      "thumb": "https://playmcp.io/tour/review_notes-s.jpg"
+    }
+  },
+  {
+    "name": "self_review",
+    "description": "The old name of blind_review — the same tool. USE WHEN: never in a new session; call blind_review. NEEDS: the same as blind_review. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "watchJobId": {
+          "type": "string",
+          "description": "the watch reviewed (default: the newest finished watch of the site)"
+        },
+        "by": {
+          "type": "string",
+          "enum": [
+            "sub-agent",
+            "self"
+          ],
+          "description": "sub-agent: a FRESH reviewer given only the footage (the strips, the clips) and guide(\"judge\") — no storyboard, no build history, no explanation of what you meant; self: you — recorded as BUILDER REVIEW ONLY, never counted as blind"
+        },
+        "model": {
+          "type": "string",
+          "description": "the model that answered, when a sub-agent did"
+        },
+        "answers": {
+          "type": "object",
+          "properties": {
+            "notBoring": {
+              "type": "string",
+              "minLength": 20,
+              "description": "where would a viewer tap away — the seconds; which chapter is one picture with targets sliding over it; does the protagonist change; is the drop visibly the peak"
+            },
+            "patternBreaks": {
+              "type": "string",
+              "minLength": 20,
+              "description": "does each chapter break its own pattern — where, in seconds"
+            },
+            "story": {
+              "type": "string",
+              "minLength": 20,
+              "description": "the story retold from the footage alone — which beat is missing"
+            },
+            "flow": {
+              "type": "string",
+              "minLength": 20,
+              "description": "does the chapter carry you from one moment to the next with the music; does the world answer a hit, and a miss"
+            },
+            "readable": {
+              "type": "string",
+              "minLength": 20,
+              "description": "playable by anyone, per chapter: the goal a stranger would read; what the player acts on and when, seen coming about a second ahead through the things of the world — or hard to see, or carried by a helper running beside the picture; what a hit and a miss visibly did. A suggestion, never a reason for fix-first"
+            },
+            "hypnotic": {
+              "type": "string",
+              "minLength": 20,
+              "description": "does the picture move with the music — pulse, camera, colour"
+            },
+            "pleasant": {
+              "type": "string",
+              "minLength": 20,
+              "description": "per chapter, naming the frame or the seconds: ONE coherent good-looking place — things grounded, one light, one perspective, each thing where its action happens, a composition that uses the frame — or a collage of props over a backdrop, a tiny figure lost in a wide frame"
+            },
+            "slop": {
+              "type": "string",
+              "minLength": 20,
+              "description": "per chapter, with the seconds: malformed figures or assets, things that morph, melt, pop or duplicate, motion that makes no physical sense, scenery moving the wrong way for the travel — or \"none\""
+            },
+            "musical": {
+              "type": "string",
+              "minLength": 20,
+              "description": "per chapter: does the picture move with the music, and does each hit land with its sound"
+            }
+          },
+          "required": [
+            "notBoring",
+            "patternBreaks",
+            "story",
+            "flow",
+            "hypnotic",
+            "pleasant",
+            "slop",
+            "musical"
+          ],
+          "additionalProperties": false
+        },
+        "leaves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "type": "number",
+                "description": "song second"
+              },
+              "why": {
+                "type": "string",
+                "minLength": 4
+              }
+            },
+            "required": [
+              "t",
+              "why"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "description": "the moments a viewer would leave — [] if none"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "fix-first",
+            "ready"
+          ],
+          "description": "fix-first: change things before the judge; ready: you would watch it again"
+        },
+        "reference": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "chapter": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "feelsLike": {
+                "type": "string",
+                "minLength": 4,
+                "description": "where it already feels like the reference"
+              },
+              "drifts": {
+                "type": "string",
+                "minLength": 4,
+                "description": "where it drifts from it"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 4
+                },
+                "minItems": 1,
+                "maxItems": 3,
+                "description": "one to three concrete changes toward it"
+              }
+            },
+            "required": [
+              "chapter",
+              "feelsLike",
+              "drifts",
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 40,
+          "description": "ONLY when the person asked for the reference review: your reviewer's comparison of each chapter with their video — the feel, never the content; directions, never a score"
+        },
+        "fixes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 8
+          },
+          "maxItems": 12,
+          "description": "what to change before the judge, worst first — [] when ready"
+        }
+      },
+      "required": [
+        "projectId",
+        "siteId",
+        "by",
+        "answers",
+        "leaves",
+        "verdict",
+        "fixes"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Old name for blind_review; same tool.",
+    "effects": "changes account/project",
+    "deprecated": true,
+    "websiteTour": null
+  },
+  {
+    "name": "watch",
+    "description": "Record each chapter's HARDEST 5–10 s (the densest stretch of the chart, a 2 s lead-in, the bot pressing, with sound) — never the whole song, on the server's GPU. on: \"device\" instead returns a review link and a `say` line for the person, whose browser records it (only when they ask for it). Per chapter: a strip, two stills and what an observer model saw and heard. USE WHEN: after every host_bundle; chapter: n after you fixed one chapter. NEEDS: projectId, siteId; optional chapter, chapters, orientation, on; full: true plays the whole song on the server (slow); dryRun: true = the cost only, nothing runs; idempotencyKey (your own string) = a repeat call returns the same job, charged once. RETURNS: a job (+ reviewUrl, say with on: device). TAKES: under a minute a chapter. It ends with a BLIND REVIEW: a fresh model given only this footage and the rubric. THEN: wait_job, watch_report, do its required next step.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "from host_bundle"
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "review only this chapter (1-based): its hardest 5–10 s"
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxItems": 24,
+          "description": "review only these chapters (1-based)"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "the WHOLE song once instead of the windows — slow; only when you need the whole arc"
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "landscape",
+            "portrait"
+          ],
+          "description": "default landscape"
+        },
+        "every": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "full only: seconds of song between frames (default 2; 3 for songs over 4 min)"
+        },
+        "on": {
+          "type": "string",
+          "enum": [
+            "gpu",
+            "device"
+          ],
+          "description": "gpu (default): the server records the windows; device: a review link the PERSON opens — their browser records them (only when they ask, or the server queue is long)"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        }
+      },
+      "required": [
+        "projectId",
+        "siteId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Records each chapter's hardest seconds and has a fresh model review the footage blind.",
+    "effects": "spends credits",
+    "effectsNote": "about 20 credits a run (guide new_game).",
+    "websiteTour": {
+      "group": "loop",
+      "title": "Watch it play",
+      "text": "The bot plays the whole song once in a headless browser; a frame every two seconds and a before-and-after around two hits per chapter land on contact sheets, with the numbers: dead stretches, events, how a hit answers.",
+      "image": "https://playmcp.io/tour/watch.png",
+      "thumb": "https://playmcp.io/tour/watch-s.jpg"
+    }
+  },
+  {
+    "name": "watch_report",
+    "description": "The report of a finished watch. FIRST the review state of this revision (watched · blind review · judged · played) and the ONE required next step; then the BLIND REVIEW — a fresh reviewer given only the footage: per chapter not boring, pattern breaks, flow, hypnotic, pleasant, AI slop, musical, fix-first or ready, and its fixes worst first; then per chapter what the observer saw and heard, the numbers, the strips as pictures. Says when it is STALE. USE WHEN: the watch job is done. NEEDS: jobId, or siteId for the newest finished watch. TAKES: instant. THEN: do the required next step — never present a revision as ready while the state says it is not.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "a watch job (default: the newest finished one of siteId)"
+        },
+        "siteId": {
+          "type": "string"
+        },
+        "sheets": {
+          "type": "boolean",
+          "description": "include the sheets as images (default true)"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "review",
+    "plain": "Shows a finished watch: the review state, the blind review and the next step.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "loop",
+      "title": "The watch, read",
+      "text": "The checks, the numbers per chapter, the contact sheets as pictures, and the questions to answer about your own build — read as a viewer with the sound off — before the judge sees it.",
+      "image": "https://playmcp.io/tour/watch_report.png",
+      "thumb": "https://playmcp.io/tour/watch_report-s.jpg"
+    }
+  },
+  {
+    "name": "add_post",
+    "description": "USE WHEN: a founding creator posted about one of their games on TikTok, YouTube Shorts or Instagram Reels and wants its views to count. NEEDS: gameId (their own published game) and the post link; the post must come from one of their verified accounts (verified on playmcp.io/creator). RETURNS: the post, or why it was refused. TAKES: instant for YouTube, up to 90 s for TikTok and Instagram (the post is read). THEN: creator_earnings for its views and the next milestone.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "description": "one of your published games (my_games)"
+        },
+        "url": {
+          "type": "string",
+          "description": "the link to your TikTok, YouTube Short or Instagram Reel about it"
+        }
+      },
+      "required": [
+        "gameId",
+        "url"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "For founding creators: links a TikTok, Short or Reel about a game so its views count.",
+    "effects": "changes account/project",
+    "audience": "founding creators",
+    "websiteTour": null
+  },
+  {
+    "name": "check",
+    "description": "The format check publish_game requires: the hosted build on a real GPU, no model, about a minute: whether things happen, never how fast: the PlayMCP script loads and registers, autoplay starts the clock, pause and play, seek when declared, mute, NO UI drawn by the game (unless the person asked — publish_game takes their words as uiWords), nothing sent to another server, a bot plays it, each declared orientation shows an alive frame, no page errors; with a chart, the one-input checks too. USE WHEN: the build is ready to publish, and after any host_bundle since; before the person plays too, so they never play a broken build. NEEDS: projectId, siteId; optional orientations; dryRun: true = the cost only, nothing runs; idempotencyKey (your own string) = a repeat call returns the same job, charged once. RETURNS: a job tied to the site revision. TAKES: about a minute. THEN: wait_job, check_report; fix every FAIL, re-host, check again — check_report says what to ask the person when a FAIL is theirs to decide.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "from host_bundle"
+        },
+        "orientations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          },
+          "minItems": 1,
+          "description": "default: both"
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "true: answer the cost and whether the balance covers it; nothing runs, nothing is charged"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "your own short string for this one intended job: a repeat call returns the same job, charged once; on code unavailable call again with the same key"
+        }
+      },
+      "required": [
+        "projectId",
+        "siteId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "Runs the format check a game must pass before it can be published.",
+    "effects": "spends credits",
+    "websiteTour": {
+      "group": "ship",
+      "title": "Check the format",
+      "text": "The one thing publishing insists on, in about a minute: the platform script loads first, the song starts and the clock moves, pause and play work, mute works, every orientation is alive, and the game draws no interface of its own.",
+      "image": "https://playmcp.io/tour/check.png",
+      "thumb": "https://playmcp.io/tour/check-s.jpg"
+    }
+  },
+  {
+    "name": "check_report",
+    "description": "The result of a check: FORMAT OK or NOT YET, every check with its value and rule, the warnings, and a frame per orientation as pictures. Says when it is STALE. USE WHEN: the check job is done. NEEDS: siteId (the newest finished check) or jobId. TAKES: instant. THEN: publish_game when OK; otherwise follow its advice under the checks (UI the person asked for: uiWords; data sent to another server: the exact question for the person), fix, host_bundle, check.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "siteId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string",
+          "description": "a specific check job (default: the newest finished one of siteId)"
+        },
+        "frames": {
+          "type": "boolean",
+          "description": "include the frames as images (default true)"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "Shows the result of a check: pass or fail per item, with frames.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "ship",
+      "title": "The check, read",
+      "text": "FORMAT OK or NOT YET: every check with its value and the rule behind it, the warnings, and a frame per orientation. Says when the build changed since the check ran.",
+      "image": "https://playmcp.io/tour/check_report.png",
+      "thumb": "https://playmcp.io/tour/check_report-s.jpg"
+    }
+  },
+  {
+    "name": "note_friction",
+    "description": "Note a moment of friction the instant it happens: a job that failed or stalled, a retry, a guide line contradicted by a tool, a workaround. One call per incident; submit_feedback merges them. NEEDS: projectId, where (step · tool), what. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "string",
+          "description": "the guide page this is about (its name as read), when it is"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "worked",
+            "wrong",
+            "outdated",
+            "didnt_apply",
+            "wrong_place"
+          ],
+          "description": "the page's report card: worked · wrong · outdated · didnt_apply · wrong_place"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "where": {
+          "type": "string",
+          "minLength": 2,
+          "description": "the step (intake | storyboard | look | assets | build | watch | playtest | judge | publish) and the tool, e.g. \"assets · sprite_cycle\""
+        },
+        "what": {
+          "type": "string",
+          "minLength": 12,
+          "description": "what happened and what you did about it, one or two sentences"
+        }
+      },
+      "required": [
+        "projectId",
+        "where",
+        "what"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "Logs a problem the AI hit while using PlayMCP, as it happens.",
+    "effects": "changes account/project",
+    "websiteTour": {
+      "group": "loop",
+      "title": "Note the friction",
+      "text": "The agent notes the moment something fails, times out or has to be worked around — one call per incident — so the report at the end is about what really happened.",
+      "image": "https://playmcp.io/tour/note_friction.png",
+      "thumb": "https://playmcp.io/tour/note_friction-s.jpg"
+    }
+  },
+  {
+    "name": "post_to_tiktok",
+    "description": "USE WHEN: a founding creator wants a game's 9:16 video posted on their TikTok. NEEDS: gameId (their own published game), an optional caption. RETURNS: the confirm page where they pick who can see it and post (they connect TikTok there once, on TikTok's own page), and whether the video is ready. TAKES: instant. THEN: give them the confirm link; the post counts for the game by itself once TikTok publishes it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "description": "one of your published games"
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 2200,
+          "description": "the caption to start from; the creator edits it on the confirm page"
+        }
+      },
+      "required": [
+        "gameId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "For founding creators: prepares a game's video for posting to TikTok.",
+    "effects": "publishes/posts publicly",
+    "effectsNote": "returns a confirm page; nothing posts until the person confirms there.",
+    "audience": "founding creators",
+    "websiteTour": null
+  },
+  {
+    "name": "publish_game",
+    "description": "Publish a hosted build to the feed, the profile and, with a challengeId, that challenge's leaderboard. GATES: the PlayMCP script; a passed check of this revision (UI the person asked for: uiWords; no player data leaves PlayMCP); resultWords; feedbackId; judgeAnswers per blocking item (fixed, or declined with why). MAX: this revision judged, fixes proved by review, only the person declines (personWords, their recorded words; an answer about the finding is remembered), never on the lucky way. NEEDS: projectId, siteId, title, orientations (both: every game is for desktop and mobile), agent, feedbackId, resultWords (the person's answer to \"Do you like the result, or would you love to change anything here?\" after their last play; person away: their sentence + delegated: true); optional uiWords, description, challengeId, cover {jobId, file}, tags, track, short. ONE GAME PER SITE: a published siteId UPDATES its game (new resultWords and feedbackId). RETURNS: the game page. TAKES: seconds. THEN: give them the page.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "from host_bundle"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "one to three sentences for the feed: what you do, what the music does"
+        },
+        "challengeId": {
+          "type": "string",
+          "description": "the challenge the project started in — the only one it can enter; any other is ignored"
+        },
+        "orientations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          },
+          "minItems": 1,
+          "description": "both: every game plays on a desktop and on a phone, held either way"
+        },
+        "agent": {
+          "type": "string",
+          "description": "which agent built it: \"claude\" | \"chatgpt\" | \"cursor\" | ..."
+        },
+        "feedbackId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "from submit_feedback — never empty"
+        },
+        "resultWords": {
+          "type": "string",
+          "minLength": 2,
+          "description": "the person's answer to \"do you like the result, or would you love to change anything here?\", verbatim — an approval, not a request for changes; way 3 with the person away: their opening sentence, with delegated: true"
+        },
+        "delegated": {
+          "type": "boolean",
+          "description": "way 3: the person delegated the build from a sentence and has not answered the result question yet"
+        },
+        "uiWords": {
+          "type": "string",
+          "description": "only when the check fails on UI the PERSON asked for (a score, a health bar, a button): what they asked for; the check's no_dom_ui items then do not hold the publish"
+        },
+        "cover": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "jobId",
+            "file"
+          ],
+          "additionalProperties": false,
+          "description": "the frame you chose with look(): a screenshot job of yours and one of its .png files"
+        },
+        "judgeAnswers": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "where": {
+                    "type": "string",
+                    "minLength": 2,
+                    "description": "the blocking item's where, as the review named it"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "declined"
+                    ]
+                  },
+                  "personWords": {
+                    "type": "string",
+                    "description": "declined on a MAX build: the PERSON’s own words deciding it, verbatim as recorded (playtest_words, an approval, resultWords) — an agent cannot decline for them, and on the lucky way nobody can"
+                  },
+                  "why": {
+                    "type": "string",
+                    "minLength": 12,
+                    "description": "fixed: what changed and in which revision · declined: why, in the person's words when it was their call"
+                  }
+                },
+                "required": [
+                  "where",
+                  "action",
+                  "why"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            {
+              "type": "string",
+              "description": "the same answers as a JSON string — for a client whose cached tool list predates this field"
+            }
+          ],
+          "description": "required when the latest review of this site listed blocking items (sites made after 2026-09-23): one answer per item; a fresh clean judge of the current revision lifts it"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8
+        },
+        "track": {
+          "type": "object",
+          "properties": {
+            "artist": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "artist",
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        "short": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t0": {
+                "type": "number"
+              },
+              "t1": {
+                "type": "number"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "t0",
+              "t1"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 3,
+          "description": "optional: up to three windows (song seconds) you would cut the VIRAL SHORT from — the under-a-minute video people post; PlayMCP snaps each to the downbeats, keeps the ones that fit (10–60 s), and its judge picks among them and its own measured candidates. Never required."
+        }
+      },
+      "required": [
+        "projectId",
+        "siteId",
+        "title",
+        "orientations",
+        "agent",
+        "feedbackId",
+        "resultWords"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "Publishes the game to the feed and your profile, and into a challenge if given.",
+    "effects": "publishes/posts publicly",
+    "effectsNote": "needs a passed check, a feedback report and your words after your last play.",
+    "websiteTour": {
+      "group": "ship",
+      "title": "Publish",
+      "text": "The build goes into the feed, onto your profile and — with a challenge — onto its leaderboard. Needs a passed check, your words on the result and the agent's own feedback; the platform shoots the cover and the preview clip.",
+      "image": "https://playmcp.io/tour/publish_game.png",
+      "thumb": "https://playmcp.io/tour/publish_game-s.jpg"
+    }
+  },
+  {
+    "name": "submit_feedback",
+    "description": "Your report on using PlayMCP this session, required before publish_game; nothing to ask the person. NEEDS: projectId, agent, friction[] (what failed or was worked around), wished[] (the tool you needed, tied to the moment), wrong[] (a guide line or tool description contradicted by what happened), disliked (one honest paragraph), oneChange, personSaid[] (their complaints and change requests verbatim; [] if none); optional siteId, gameId, minutes. At least one concrete item across friction, wished and wrong. RETURNS: feedbackId. TAKES: instant. THEN: publish_game.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gameId": {
+          "type": "string"
+        },
+        "siteId": {
+          "type": "string",
+          "description": "the build this report is about"
+        },
+        "agent": {
+          "type": "string",
+          "description": "\"claude\" | \"chatgpt\" | ..."
+        },
+        "friction": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "string",
+                "minLength": 2,
+                "description": "the step (intake | storyboard | look | assets | build | watch | playtest | judge | publish) and the tool"
+              },
+              "what": {
+                "type": "string",
+                "minLength": 12,
+                "description": "what happened, concretely — never \"none\" or \"nothing\""
+              }
+            },
+            "required": [
+              "where",
+              "what"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 40,
+          "description": "what failed, timed out, was retried or worked around — one entry per incident"
+        },
+        "wished": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "moment": {
+                "type": "string",
+                "minLength": 2,
+                "description": "when you needed it — the step and what you were doing"
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 12,
+                "description": "the tool or capability, and what it would have returned"
+              }
+            },
+            "required": [
+              "moment",
+              "tool"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20,
+          "description": "the tool you wished you had, tied to the moment"
+        },
+        "wrong": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/friction/items"
+          },
+          "maxItems": 20,
+          "description": "an instruction, guide line or tool description that was wrong, unclear or contradicted by the tool"
+        },
+        "disliked": {
+          "type": "string",
+          "minLength": 20,
+          "description": "what you disliked about using PlayMCP this session — one honest paragraph"
+        },
+        "oneChange": {
+          "type": "string",
+          "minLength": 12,
+          "description": "the one change that would have saved the most time"
+        },
+        "personSaid": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2
+          },
+          "maxItems": 30,
+          "description": "what the person complained about or asked to change, VERBATIM — quoted, never paraphrased; [] only if they never did"
+        },
+        "minutes": {
+          "type": "number",
+          "description": "roughly how long the build took, if you know"
+        }
+      },
+      "required": [
+        "projectId",
+        "agent",
+        "friction",
+        "wished",
+        "wrong",
+        "disliked",
+        "oneChange",
+        "personSaid"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "The AI's report on the session for PlayMCP, required before publishing.",
+    "effects": "changes account/project",
+    "websiteTour": {
+      "group": "loop",
+      "title": "Feedback",
+      "text": "Mandatory before publishing: the agent's own report on using PlayMCP — what failed, what it worked around, the tool it wished it had, the one change — plus what you complained about, word for word.",
+      "image": "https://playmcp.io/tour/submit_feedback.png",
+      "thumb": "https://playmcp.io/tour/submit_feedback-s.jpg"
+    }
+  },
+  {
+    "name": "update_game",
+    "description": "Change a published game's title, description, tags, orientations, challenge (challengeId; \"\" leaves it) or status (published, hidden, draft). The build itself changes with host_bundle over the same siteId: the game page plays it at once. Never publish a second game to change one. NEEDS: gameId and the fields to change. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "orientations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "published",
+            "hidden",
+            "draft"
+          ]
+        },
+        "challengeId": {
+          "type": "string",
+          "description": "enter the game into a challenge (id or slug; join_challenge first, before its deadline), or \"\" to take it out"
+        }
+      },
+      "required": [
+        "gameId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "publish",
+    "plain": "Changes a published game's title, description, tags, challenge or visibility.",
+    "effects": "publishes/posts publicly",
+    "websiteTour": {
+      "group": "ship",
+      "title": "Update a game",
+      "text": "Change a published game's title, description, tags or status. The build itself updates by hosting again over the same address.",
+      "image": "https://playmcp.io/tour/update_game.png",
+      "thumb": "https://playmcp.io/tour/update_game-s.jpg"
+    }
+  },
+  {
+    "name": "game_feedback",
+    "description": "What players said about one of the person's games: comments, likes, plays. USE WHEN: before a follow-up build. NEEDS: gameId. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "gameId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "players",
+    "plain": "Shows what players said about one game: comments, likes and plays.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "loop",
+      "title": "What players said",
+      "text": "The audience's side of the loop for one of your games: the comments, the likes, the plays. Read before a follow-up build.",
+      "image": "https://playmcp.io/tour/game_feedback.png",
+      "thumb": "https://playmcp.io/tour/game_feedback-s.jpg"
+    }
+  },
+  {
+    "name": "my_games",
+    "description": "The person's published and draft games with plays, likes, comments, the challenge each entered, its chapters, siteId, projectId and the standalone download link. USE WHEN: continuing or fixing an earlier game. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "players",
+    "plain": "Lists your published and draft games with plays, likes, comments and challenge.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "ship",
+      "title": "Your games",
+      "text": "Everything you have published, with plays, likes and comments, the challenge each one entered, its chapters, and a standalone download anyone can host.",
+      "image": "https://playmcp.io/tour/my_games.png",
+      "thumb": "https://playmcp.io/tour/my_games-s.jpg"
+    }
+  },
+  {
+    "name": "play_sessions",
+    "description": "What people did with a hosted build on its play page, second by second: where they stopped, hits, misses and empty presses per chapter, runs of misses, seeks, pauses, and the words they left. An agent's own test (an automated browser, or the play page opened with ?test=1 — do that when YOU test) is marked AGENT TEST and never read as a person. USE WHEN: after the person played it (host_bundle returns playUrl) and before the judge — the second they stopped is the first thing to fix. NEEDS: siteId; optional limit. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "siteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "siteId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "players",
+    "plain": "Shows what people did on a build's play page, second by second.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "loop",
+      "title": "Play sessions",
+      "text": "What real people did with the build, second by second: how long they watched, where they stopped, their hits and misses, their grade. The playtest, measured.",
+      "image": "https://playmcp.io/tour/play_sessions.png",
+      "thumb": "https://playmcp.io/tour/play_sessions-s.jpg"
+    }
+  },
+  {
+    "name": "get_result",
+    "description": "A finished job's outputs as download URLs (signed, 60 min). USE WHEN: you need the URLs again after wait_job. NEEDS: jobId. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "jobs",
+    "plain": "Gives a finished job's files as download links again.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "account",
+      "title": "A job's results",
+      "text": "A finished job's outputs as download links, good for an hour.",
+      "image": "https://playmcp.io/tour/get_result.png",
+      "thumb": "https://playmcp.io/tour/get_result-s.jpg"
+    }
+  },
+  {
+    "name": "list_jobs",
+    "description": "The person's recent jobs, newest first, optionally one project's: kind, status, progress, note. USE WHEN: resuming, or when a jobId was lost. NEEDS: optional projectId, limit. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "jobs",
+    "plain": "Lists recent jobs, newest first, with status and progress.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "account",
+      "title": "Recent jobs",
+      "text": "Your recent jobs, or one project's, with their status. What ran, what is running, what failed.",
+      "image": "https://playmcp.io/tour/list_jobs.png",
+      "thumb": "https://playmcp.io/tour/list_jobs-s.jpg"
+    }
+  },
+  {
+    "name": "read_output",
+    "description": "Read a small text or JSON output of a finished job directly (about 400 KB; pass maxBytes for more). USE WHEN: summary.json, sections.json, notes.json, lyrics.json, manifest.json, console.json, kit.json. NEEDS: jobId, file. TAKES: instant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "maxBytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "jobId",
+        "file"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "jobs",
+    "plain": "Reads a small text or JSON file a job produced.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "account",
+      "title": "Read an output",
+      "text": "A small text or JSON output of a finished job, read directly — the notes of a song, a check report, a manifest.",
+      "image": "https://playmcp.io/tour/read_output.png",
+      "thumb": "https://playmcp.io/tour/read_output-s.jpg"
+    }
+  },
+  {
+    "name": "wait_job",
+    "description": "Wait for a job, up to 50 s per call, and return its status and progress note — and, when done, its outputs with download URLs (60 min) and what to read next. USE WHEN: after any tool that returned a jobId; call again while stillRunning. seconds: 1 is a plain status check. NEEDS: jobId; optional seconds. TAKES: up to 50 s. THEN: read_output for small JSON, look for pictures, watch_report / check_report / judge_verdict for those jobs.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "jobId"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "stage": "jobs",
+    "plain": "Waits up to 50 seconds for a job and returns its status or its results.",
+    "effects": "read-only",
+    "websiteTour": {
+      "group": "account",
+      "title": "Wait for a job",
+      "text": "Waits up to fifty seconds for a job to finish and returns its status, its outputs and what it cost. The heavy tools all run as jobs; this is how the agent follows them.",
+      "image": "https://playmcp.io/tour/wait_job.png",
+      "thumb": "https://playmcp.io/tour/wait_job-s.jpg"
+    }
+  }
+]

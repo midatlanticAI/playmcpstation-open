@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "title": "Night Boat",
+  "chart": "chart.json",
+  "chapters": [
+    {
+      "id": "harbor",
+      "t0": 0
+    },
+    {
+      "id": "open sea",
+      "t0": 8
+    }
+  ]
+}

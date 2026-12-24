@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="page-token" content="__PAGE_TOKEN__" />
+    <title>playmcp studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23e02424%27/%3E%3Cpath d=%27M6 4v8l6-4z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/studio.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="top">
+        <button id="mark" class="mark" title="your projects">playmcp <span>studio</span></button>
+        <button id="proj" class="proj" title="your projects"></button>
+        <div class="ask">
+          <input id="ask" type="text" autocomplete="off" spellcheck="false" placeholder="say what you want to make or find" />
+          <ul id="hits" class="hits" hidden></ul>
+        </div>
+        <span id="credits" class="credits"></span>
+        <button id="ver" class="ib text" title="what is new"></button>
+        <button id="noteb" class="ib" title="leave a note about this screen"></button>
+        <button id="theme" class="ib" title="dark screen or white screen"></button>
+        <button id="sign" class="ib text"></button>
+      </header>
+      <nav id="rail"></nav>
+      <main id="view"></main>
+      <aside id="side" hidden></aside>
+      <footer id="foot">
+        <select id="songpick" title="which song"></select>
+        <div id="transport"></div>
+      </footer>
+      <div id="drawer" hidden></div>
+      <div id="notebox" hidden></div>
+    </div>
+    <script type="module" src="/studio.js"></script>
+  </body>
+</html>

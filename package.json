@@ -1,0 +1,24 @@
+{
+  "name": "playmcp-ui",
+  "version": "0.3.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "A local web app and CLI that show and run everything PlayMCP can do.",
+  "bin": {
+    "playmcp": "bin/playmcp.mjs",
+    "playmcp-room": "bin/room-mcp.mjs"
+  },
+  "scripts": {
+    "start": "node bin/playmcp.mjs serve",
+    "test": "node test/run.mjs && node test/kit.mjs && node test/room.mjs && node test/stage.mjs && node test/parts.mjs",
+    "test:browser": "node test/stage-browser.mjs && node test/parts-browser.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "acorn": "^8.19.2",
+    "three": "^0.187.0"
+  }
+}

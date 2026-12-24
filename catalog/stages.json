@@ -1,0 +1,143 @@
+[
+  {
+    "id": "account",
+    "label": "Account",
+    "tools": [
+      "creator_earnings",
+      "credits",
+      "invite_codes",
+      "set_profile",
+      "whoami"
+    ]
+  },
+  {
+    "id": "find",
+    "label": "Find songs and challenges",
+    "tools": [
+      "create_challenge",
+      "get_challenge",
+      "guide",
+      "home",
+      "join_challenge",
+      "search",
+      "trending_songs"
+    ]
+  },
+  {
+    "id": "projects",
+    "label": "Projects",
+    "tools": [
+      "create_project",
+      "get_project",
+      "list_assets",
+      "list_projects",
+      "record_conversation",
+      "said",
+      "upload_url"
+    ]
+  },
+  {
+    "id": "music",
+    "label": "Music",
+    "tools": [
+      "analyze_music",
+      "audit_chart",
+      "find_instruments",
+      "fit_band",
+      "match_samples",
+      "write_chart"
+    ]
+  },
+  {
+    "id": "art",
+    "label": "Art",
+    "tools": [
+      "approve_look",
+      "cutout",
+      "look",
+      "make_clip",
+      "paint",
+      "peel_scene",
+      "segment",
+      "sprite_cycle",
+      "style_bible"
+    ]
+  },
+  {
+    "id": "3d",
+    "label": "3D",
+    "tools": [
+      "find_models",
+      "make_mesh",
+      "process_model"
+    ]
+  },
+  {
+    "id": "story",
+    "label": "Story",
+    "tools": [
+      "approve_storyboard",
+      "get_storyboard",
+      "research_artist",
+      "set_brief",
+      "set_storyboard"
+    ]
+  },
+  {
+    "id": "build",
+    "label": "Build and host",
+    "tools": [
+      "host_bundle",
+      "record_reel",
+      "screenshot"
+    ]
+  },
+  {
+    "id": "review",
+    "label": "Review",
+    "tools": [
+      "approve_episode",
+      "blind_review",
+      "judge",
+      "judge_verdict",
+      "playtest_words",
+      "review_notes",
+      "self_review",
+      "watch",
+      "watch_report"
+    ]
+  },
+  {
+    "id": "publish",
+    "label": "Publish",
+    "tools": [
+      "add_post",
+      "check",
+      "check_report",
+      "note_friction",
+      "post_to_tiktok",
+      "publish_game",
+      "submit_feedback",
+      "update_game"
+    ]
+  },
+  {
+    "id": "players",
+    "label": "Players and feedback",
+    "tools": [
+      "game_feedback",
+      "my_games",
+      "play_sessions"
+    ]
+  },
+  {
+    "id": "jobs",
+    "label": "Jobs",
+    "tools": [
+      "get_result",
+      "list_jobs",
+      "read_output",
+      "wait_job"
+    ]
+  }
+]

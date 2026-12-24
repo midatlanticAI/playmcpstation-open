@@ -1,0 +1,27 @@
+node_modules/
+cache/
+feedback/
+dist/
+site/
+projects/
+.wrangler/
+*.bak
+*.log
+*.before.css
+.env*
+auth.json
+calls.jsonl
+# PlayMCP's own guide pages and server dumps: theirs to hand out, kept on this pc only
+catalog/guides/
+catalog/source/
+catalog/guide_topics.md
+# screenshots of other companies' programs and of private projects
+docs/comparison/
+docs/look/
+docs/edit/
+docs/editor/
+docs/room/
+docs/station/
+docs/v2/
+docs/demo/
+docs/playmcp-guide/site/

@@ -1,0 +1,34 @@
+{
+  "_about": "Who each tool is shown to in the studio. This is a proposal drawn from the server's own tool descriptions, for PlayMCP to correct. A tool not listed here is shown to everyone. Nothing here blocks a call: the server decides what an account may do; this only decides what is put in front of people.",
+  "tiers": {
+    "everyone": "shown to every maker",
+    "auto": "the studio or the AI does this for you, so it is not shown as a button",
+    "special": "only for certain accounts, so it is not shown to everyone"
+  },
+  "auto": {
+    "whoami": "the studio shows who is signed in",
+    "credits": "the balance is always in the top bar",
+    "home": "the projects screen replaces it",
+    "guide": "how-to pages written for the AI, not the person",
+    "list_projects": "the projects screen",
+    "get_project": "the projects screen",
+    "list_assets": "the projects screen",
+    "my_games": "the projects and play screens",
+    "list_jobs": "every tool's strip of takes",
+    "wait_job": "the studio waits for a job itself",
+    "get_result": "the studio fetches results itself",
+    "read_output": "the studio reads results itself",
+    "said": "a handshake between the AI and the server",
+    "record_conversation": "the AI saves the chat, with consent",
+    "note_friction": "the AI's own problem log",
+    "submit_feedback": "the AI's own session report",
+    "blind_review": "written by a second AI, not the person",
+    "self_review": "old name for blind review"
+  },
+  "special": {
+    "create_challenge": "sponsor, admin or owner accounts",
+    "creator_earnings": "founding creators",
+    "add_post": "founding creators",
+    "post_to_tiktok": "founding creators"
+  }
+}
